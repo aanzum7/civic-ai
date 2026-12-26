@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# Streamlit secrets (NEVER commit credentials — GDPR Art. 32)
+.streamlit/secrets.toml
+
+# Local optional SQLite persistence
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Failure-only runtime logs
+logs/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

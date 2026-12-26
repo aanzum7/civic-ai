@@ -1,0 +1,64 @@
+[server]
+# GDPR Art. 5(1)(e) & Memory Budget (<450 MB RSS): cap uploads at 10 MB
+maxUploadSize = 10
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+# CivicAssistant Clickable MVP — Exact Figma Palette (Light default + Dark switchable)
+base = "light"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+baseRadius = "20px"
+buttonRadius = "30px"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+
+[theme.light]
+primaryColor = "#4F46E5"
+backgroundColor = "#F4F5FF"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#141B3C"
+linkColor = "#0F766E"
+borderColor = "#E2E5F6"
+codeBackgroundColor = "#EEF0FF"
+codeTextColor = "#141B3C"
+greenColor = "#0F766E"
+blueColor = "#4F46E5"
+violetColor = "#6366F1"
+orangeColor = "#FF7A59"
+redColor = "#E11D48"
+
+[theme.light.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5FF"
+textColor = "#141B3C"
+borderColor = "#E2E5F6"
+primaryColor = "#4F46E5"
+
+[theme.dark]
+primaryColor = "#4F46E5"
+backgroundColor = "#0E1330"
+secondaryBackgroundColor = "#171E3E"
+textColor = "#F4F5FF"
+linkColor = "#2EE6C5"
+borderColor = "#29325C"
+codeBackgroundColor = "#1E264F"
+codeTextColor = "#2EE6C5"
+greenColor = "#2EE6C5"
+blueColor = "#818CF8"
+violetColor = "#A78BFA"
+orangeColor = "#FF7A59"
+redColor = "#FB7185"
+
+[theme.dark.sidebar]
+backgroundColor = "#0A0E24"
+secondaryBackgroundColor = "#171E3E"
+textColor = "#F4F5FF"
+borderColor = "#29325C"
+primaryColor = "#4F46E5"
