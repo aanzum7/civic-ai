@@ -138,7 +138,7 @@ def sync_phase_markdown(results: dict[str, bool]) -> None:
     overall_status = "`[OK]`" if total_passed == total_steps else "`[FAILED]`"
     tracker_md = (
         "# CivicAssistant — AIDLC Master Execution Tracker\n\n"
-        "**Product:** CivicAssistant (PRD v4.0 — GDPR-by-Design)  \n"
+        "**Product:** CivicAssistant (GDPR-by-Design)  \n"
         "**Verification Gate Runner:** `python aidlc/scripts/run_aidlc_checks.py --sync-docs`  \n"
         f"**Last Audit Run:** `{now_iso}`\n\n"
         "---\n\n"

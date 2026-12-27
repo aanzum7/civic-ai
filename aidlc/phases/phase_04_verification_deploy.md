@@ -23,4 +23,4 @@
 | Step ID | Atomic Step Description | Deliverable | Check Test | Status |
 | --- | --- | --- | --- | --- |
 | `P4.T2.ST1.S1` | Run full headless `st.testing.v1.AppTest` across onboarding, shared context, M1/M2/M3 views, and Art. 17 purge with zero exceptions | `app.py` | `tests.test_phase4_compliance_deploy.TestPhase4ComplianceDeploy.test_p4_t2_st1_s1_e2e_streamlit_apptest_smoke` | `[OK]` |
-| `P4.T2.ST1.S2` | Verify zero hardcoded secrets, `.gitignore` protects `.streamlit/secrets.toml`, and codebase uses modern Streamlit 1.63 APIs (no deprecated `use_container_width`) | Repo audit | `tests.test_phase4_compliance_deploy.TestPhase4ComplianceDeploy.test_p4_t2_st1_s2_deployment_and_code_hygiene` | `[OK]` |
+| `P4.T2.ST1.S2` | Verify zero hardcoded secrets, `.gitignore` protects `.streamlit/secrets.toml`, and codebase uses modern Streamlit APIs (`>= 1.57`, no deprecated `use_container_width`) | Repo audit | `tests.test_phase4_compliance_deploy.TestPhase4ComplianceDeploy.test_p4_t2_st1_s2_deployment_and_code_hygiene` | `[OK]` |

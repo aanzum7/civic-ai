@@ -11,7 +11,7 @@
 
 | Step ID | Atomic Step Description | Deliverable | Check Test | Status |
 | --- | --- | --- | --- | --- |
-| `P3.T1.ST1.S1` | Extract text from `.pdf` via `pymupdf.open(stream=...)` and images via `RapidOCR` strictly inside RAM without writing temp files to disk (Art. 5(1)(e)) | `core/pii_engine.py` | `tests.test_phase3_ocr_pii_gate.TestPhase3OCRPII.test_p3_t1_st1_s1_ram_only_pdf_extraction_no_disk` | `[OK]` |
+| `P3.T1.ST1.S1` | Extract text from `.pdf` via `pymupdf.open(stream=...)`, `.txt` via UTF-8 decode, and images via `RapidOCR` strictly inside RAM without writing temp files to disk (Art. 5(1)(e)) | `core/pii_engine.py` | `tests.test_phase3_ocr_pii_gate.TestPhase3OCRPII.test_p3_t1_st1_s1_ram_only_pdf_extraction_no_disk` | `[OK]` |
 | `P3.T1.ST1.S2` | Explicitly close `io.BytesIO`, delete raw byte references & invoke `gc.collect()` in a `finally:` block returning `raw_bytes_wiped=True` | `core/pii_engine.py` | `tests.test_phase3_ocr_pii_gate.TestPhase3OCRPII.test_p3_t1_st1_s2_uploaded_bytes_wiped` | `[OK]` |
 
 ---

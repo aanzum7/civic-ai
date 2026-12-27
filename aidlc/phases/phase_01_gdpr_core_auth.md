@@ -43,8 +43,8 @@
 | `P1.T3.ST1.S1` | Implement Art. 15 JSON snapshot view & Art. 20 portable JSON export/import omitting `pin_salt`/`pin_hash`/secrets | `core/auth_storage.py` | `tests.test_phase1_gdpr_auth.TestPhase1GDPRAuth.test_p1_t3_st1_s1_art15_art20_export_import` | `[OK]` |
 | `P1.T3.ST1.S2` | Implement Art. 17 one-click `purge_user_data()` wiping persistent store record & resetting session to clean Guest state | `core/auth_storage.py` | `tests.test_phase1_gdpr_auth.TestPhase1GDPRAuth.test_p1_t3_st1_s2_art17_complete_purge` | `[OK]` |
 
-### Subtask `P1.T3.ST2`: Main Streamlit App & Sidebar Privacy Rights Drawer
+### Subtask `P1.T3.ST2`: Main Streamlit App, Sidebar & Privacy Hub
 
 | Step ID | Atomic Step Description | Deliverable | Check Test | Status |
 | --- | --- | --- | --- | --- |
-| `P1.T3.ST2.S1` | Render `app.py` via `st.testing.v1.AppTest` verifying Global GDPR Status Bar, Guest default, and Sidebar Rights Drawer (Art. 15/17/20) | `app.py` | `tests.test_phase1_gdpr_auth.TestPhase1GDPRAuth.test_p1_t3_st2_s1_apptest_home_and_rights_drawer` | `[OK]` |
+| `P1.T3.ST2.S1` | Render `app.py` via `st.testing.v1.AppTest` verifying Global GDPR Status Bar, Guest default, and Privacy & Account Hub (Art. 15/17/20) | `app.py`, `modules/privacy_hub.py` | `tests.test_phase1_gdpr_auth.TestPhase1GDPRAuth.test_p1_t3_st2_s1_apptest_home_and_rights_drawer` | `[OK]` |
