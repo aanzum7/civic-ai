@@ -279,7 +279,11 @@ def inject_figma_styles() -> None:
         div.stButton > button[data-testid="stBaseButton-primary"] p,
         div.stButton > button[kind="primary"] p,
         div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"] p,
-        div[data-testid="stDownloadButton"] button p {{
+        div[data-testid="stDownloadButton"] button p,
+        div.stButton > button[data-testid="stBaseButton-primary"] span[data-testid="stIconMaterial"],
+        div.stButton > button[kind="primary"] span[data-testid="stIconMaterial"],
+        div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"] span[data-testid="stIconMaterial"],
+        div[data-testid="stDownloadButton"] button span[data-testid="stIconMaterial"] {{
             color: #FFFFFF !important;
             font-weight: 600 !important;
         }}
@@ -311,7 +315,9 @@ def inject_figma_styles() -> None:
             cursor: not-allowed !important;
         }}
         div.stButton > button[data-testid="stBaseButton-primary"]:disabled p,
-        div.stButton > button[kind="primary"]:disabled p {{
+        div.stButton > button[kind="primary"]:disabled p,
+        div.stButton > button[data-testid="stBaseButton-primary"]:disabled span[data-testid="stIconMaterial"],
+        div.stButton > button[kind="primary"]:disabled span[data-testid="stIconMaterial"] {{
             color: {disabled_text} !important;
         }}
 
@@ -333,6 +339,16 @@ def inject_figma_styles() -> None:
         div.stButton > button[kind="secondary"] p {{
             color: {text_primary} !important;
             font-weight: 600 !important;
+        }}
+        div.stButton > button[data-testid="stBaseButton-secondary"] span[data-testid="stIconMaterial"],
+        div.stButton > button[kind="secondary"] span[data-testid="stIconMaterial"] {{
+            color: {text_secondary} !important;
+            font-size: 18px !important;
+            transition: color 0.16s ease !important;
+        }}
+        div.stButton > button[data-testid="stBaseButton-secondary"]:hover span[data-testid="stIconMaterial"],
+        div.stButton > button[kind="secondary"]:hover span[data-testid="stIconMaterial"] {{
+            color: #4F46E5 !important;
         }}
         div.stButton > button[data-testid="stBaseButton-secondary"]:hover,
         div.stButton > button[kind="secondary"]:hover {{
@@ -364,9 +380,13 @@ def inject_figma_styles() -> None:
             box-shadow: 0 4px 14px rgba(46, 230, 197, 0.28) !important;
             transition: transform 0.15s ease, box-shadow 0.18s ease, background-color 0.16s ease !important;
         }}
-        div[class*="st-key-navy_pill_"] button p {{
+        div[class*="st-key-navy_pill_"] button p,
+        div[class*="st-key-navy_pill_"] button span[data-testid="stIconMaterial"] {{
             color: #FFFFFF !important;
             font-weight: 700 !important;
+        }}
+        div[class*="st-key-navy_pill_"] button:hover span[data-testid="stIconMaterial"] {{
+            color: #2EE6C5 !important;
         }}
         div[class*="st-key-navy_pill_"] button:hover {{
             background: #1D2754 !important;
@@ -388,7 +408,8 @@ def inject_figma_styles() -> None:
             font-weight: 700 !important;
             box-shadow: 0 4px 14px rgba(15, 118, 110, 0.30) !important;
         }}
-        div[class*="st-key-marked_done_pill_"] button p {{
+        div[class*="st-key-marked_done_pill_"] button p,
+        div[class*="st-key-marked_done_pill_"] button span[data-testid="stIconMaterial"] {{
             color: #FFFFFF !important;
             font-weight: 700 !important;
         }}
@@ -411,7 +432,8 @@ def inject_figma_styles() -> None:
             font-weight: 700 !important;
             box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32) !important;
         }}
-        div[class*="st-key-marked_fav_pill_"] button p {{
+        div[class*="st-key-marked_fav_pill_"] button p,
+        div[class*="st-key-marked_fav_pill_"] button span[data-testid="stIconMaterial"] {{
             color: #FFFFFF !important;
             font-weight: 700 !important;
         }}
@@ -541,7 +563,8 @@ def inject_figma_styles() -> None:
             min-height: 43px !important;
             box-shadow: 0 3px 10px rgba(185, 28, 28, 0.24) !important;
         }}
-        div[class*="st-key-danger_pill_"] button p {{
+        div[class*="st-key-danger_pill_"] button p,
+        div[class*="st-key-danger_pill_"] button span[data-testid="stIconMaterial"] {{
             color: #FFFFFF !important;
             font-weight: 600 !important;
         }}

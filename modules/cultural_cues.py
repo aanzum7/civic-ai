@@ -106,6 +106,7 @@ def render_cultural_cues(
             )
             if st.button(
                 "Generate 5 cues",
+                icon=":material/auto_awesome:",
                 type="primary",
                 key="cues_load_btn",
                 width="stretch",
@@ -169,7 +170,8 @@ def render_cultural_cues(
                 if is_learned:
                     with st.container(key=f"marked_done_pill_cue_{norm.id}"):
                         if st.button(
-                            "✓ Learned · +20 XP",
+                            "Learned · +20 XP",
+                            icon=":material/verified:",
                             type="secondary",
                             key=f"cues_learned_btn_{norm.id}",
                             width="stretch",
@@ -181,6 +183,7 @@ def render_cultural_cues(
                 else:
                     if st.button(
                         "Mark as learned",
+                        icon=":material/school:",
                         type="secondary",
                         key=f"cues_learned_btn_{norm.id}",
                         width="stretch",
@@ -193,6 +196,7 @@ def render_cultural_cues(
 
         if st.button(
             "Regenerate",
+            icon=":material/refresh:",
             type="primary",
             key="cues_regen_btn",
             width="stretch",
@@ -216,6 +220,7 @@ def render_cultural_cues(
 
         if st.button(
             "Clear saved cues",
+            icon=":material/delete_outline:",
             type="secondary",
             key="cues_clear_btn",
             width="stretch",

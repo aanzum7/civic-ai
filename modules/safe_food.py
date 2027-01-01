@@ -239,11 +239,12 @@ def _render_dish_card(
                 if dish.smart_substitutions:
                     st.caption("Swaps: " + " · ".join(dish.smart_substitutions))
 
-        # Full-width pill 1: Mark as tried <-> ✓ Tried · +15 XP
+        # Full-width pill 1: Mark as tried <-> Tried · +15 XP
         if is_tried:
             with st.container(key=f"marked_done_pill_{key_prefix}_tried_{dish.id}"):
                 if st.button(
-                    "✓ Tried · +15 XP",
+                    "Tried · +15 XP",
+                    icon=":material/check_circle:",
                     type="secondary",
                     key=f"{key_prefix}_tried_btn_{dish.id}",
                     width="stretch",
@@ -255,6 +256,7 @@ def _render_dish_card(
         else:
             if st.button(
                 "Mark as tried",
+                icon=":material/restaurant:",
                 type="secondary",
                 key=f"{key_prefix}_tried_btn_{dish.id}",
                 width="stretch",
@@ -265,11 +267,12 @@ def _render_dish_card(
                 st.toast(f"Tried {dish.name}! +15 XP", icon=":material/restaurant:")
                 st.rerun()
 
-        # Full-width pill 2: Add to favourites <-> ★ In favourites · +10 XP
+        # Full-width pill 2: Add to favourites <-> In favourites · +10 XP
         if is_fav:
             with st.container(key=f"marked_fav_pill_{key_prefix}_fav_{dish.id}"):
                 if st.button(
-                    "★ In favourites · +10 XP",
+                    "In favourites · +10 XP",
+                    icon=":material/star:",
                     type="secondary",
                     key=f"{key_prefix}_fav_btn_{dish.id}",
                     width="stretch",
@@ -280,6 +283,7 @@ def _render_dish_card(
         else:
             if st.button(
                 "Add to favourites",
+                icon=":material/favorite_border:",
                 type="secondary",
                 key=f"{key_prefix}_fav_btn_{dish.id}",
                 width="stretch",
@@ -320,6 +324,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
                 with st.container(key="navy_pill_food_scan_cam"):
                     st.button(
                         "Camera scanner",
+                        icon=":material/photo_camera:",
                         type="secondary",
                         key="food_scan_mode_camera_btn",
                         on_click=_set_food_scan_mode,
@@ -329,6 +334,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
             else:
                 st.button(
                     "Camera scanner",
+                    icon=":material/photo_camera:",
                     type="secondary",
                     key="food_scan_mode_camera_btn",
                     on_click=_set_food_scan_mode,
@@ -340,6 +346,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
                 with st.container(key="navy_pill_food_scan_file"):
                     st.button(
                         "File upload",
+                        icon=":material/upload_file:",
                         type="secondary",
                         key="food_scan_mode_file_btn",
                         on_click=_set_food_scan_mode,
@@ -349,6 +356,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
             else:
                 st.button(
                     "File upload",
+                    icon=":material/upload_file:",
                     type="secondary",
                     key="food_scan_mode_file_btn",
                     on_click=_set_food_scan_mode,
@@ -390,6 +398,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
                 )
                 st.button(
                     "Allow & open camera",
+                    icon=":material/videocam:",
                     type="primary",
                     key="food_allow_camera_btn",
                     on_click=_set_food_camera_allowed,
@@ -404,6 +413,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
                 )
                 st.button(
                     "Close camera",
+                    icon=":material/videocam_off:",
                     type="secondary",
                     key="food_close_camera_btn",
                     on_click=_set_food_camera_allowed,
@@ -447,6 +457,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
         if translation is None:
             if st.button(
                 "Try sample label translation",
+                icon=":material/translate:",
                 type="secondary",
                 key="food_sample_label_btn",
                 width="stretch",
@@ -457,6 +468,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
 
         if st.button(
             "Clear translation",
+            icon=":material/restart_alt:",
             type="secondary",
             key="food_clear_translation_btn",
             width="stretch",
@@ -495,6 +507,7 @@ def render_safe_food(
             )
             if st.button(
                 "Generate 5 dishes",
+                icon=":material/auto_awesome:",
                 type="primary",
                 key="food_generate_btn",
                 width="stretch",
@@ -528,6 +541,7 @@ def render_safe_food(
 
             if st.button(
                 "Regenerate",
+                icon=":material/refresh:",
                 type="primary",
                 key="food_regen_btn",
                 width="stretch",
@@ -552,6 +566,7 @@ def render_safe_food(
 
             if st.button(
                 "Refresh order",
+                icon=":material/shuffle:",
                 type="secondary",
                 key="food_refresh_order_btn",
                 width="stretch",
@@ -563,6 +578,7 @@ def render_safe_food(
 
             if st.button(
                 "Clear saved dishes",
+                icon=":material/delete_outline:",
                 type="secondary",
                 key="food_clear_btn",
                 width="stretch",

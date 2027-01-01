@@ -146,6 +146,7 @@ def _render_optional_account_and_restore(
                 )
                 if st.button(
                     "Create random ID",
+                    icon=":material/key:",
                     type="primary",
                     key="privacy_create_id_btn",
                     width="stretch",
@@ -179,7 +180,12 @@ def _render_optional_account_and_restore(
                         placeholder="••••",
                         key="privacy_login_pin",
                     )
-                    if st.form_submit_button("Login", type="primary", width="stretch"):
+                    if st.form_submit_button(
+                        "Login",
+                        icon=":material/login:",
+                        type="primary",
+                        width="stretch",
+                    ):
                         loaded = authenticate_account(login_uid, login_pin, store)
                         if loaded is None:
                             st.error("Invalid ID or PIN.")
@@ -195,6 +201,7 @@ def _render_optional_account_and_restore(
             st.markdown(f"Signed in as `{state.user_id}`")
             if st.button(
                 "Log out to Guest mode",
+                icon=":material/logout:",
                 type="secondary",
                 key="acct_logout_btn",
                 width="stretch",
@@ -254,6 +261,7 @@ def render_privacy_hub(
             st.code(portable_json, language="json")
             st.download_button(
                 label="Download civicassistant-data.json",
+                icon=":material/download:",
                 data=portable_json.encode("utf-8"),
                 file_name="civicassistant-data.json",
                 mime="application/json",
@@ -262,6 +270,7 @@ def render_privacy_hub(
             )
             if st.button(
                 "Back to Privacy",
+                icon=":material/arrow_back:",
                 type="secondary",
                 key="privacy_back_from_download_btn",
                 width="stretch",
@@ -280,6 +289,7 @@ def render_privacy_hub(
             with st.container(key="danger_pill_privacy_confirm"):
                 if st.button(
                     "Yes, delete",
+                    icon=":material/delete_forever:",
                     type="secondary",
                     key="gdpr_purge_confirm_btn",
                     width="stretch",
@@ -292,6 +302,7 @@ def render_privacy_hub(
 
             if st.button(
                 "Cancel",
+                icon=":material/close:",
                 type="secondary",
                 key="privacy_cancel_delete_btn",
                 width="stretch",
@@ -309,6 +320,7 @@ def render_privacy_hub(
             )
             if st.button(
                 "Start again",
+                icon=":material/restart_alt:",
                 type="primary",
                 key="privacy_start_again_btn",
                 width="stretch",
@@ -329,6 +341,7 @@ def render_privacy_hub(
 
         if st.button(
             "Download my data",
+            icon=":material/download:",
             type="primary",
             key="privacy_open_download_btn",
             width="stretch",
@@ -339,6 +352,7 @@ def render_privacy_hub(
         with st.container(key="danger_pill_privacy_delete"):
             if st.button(
                 "Delete my data",
+                icon=":material/delete_forever:",
                 type="secondary",
                 key="gdpr_purge_all_btn",
                 width="stretch",

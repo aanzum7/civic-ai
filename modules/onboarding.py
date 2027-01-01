@@ -126,6 +126,7 @@ def render_onboarding_screen(
             )
             if st.button(
                 "Start again",
+                icon=":material/restart_alt:",
                 type="primary",
                 key="home_start_again_btn",
                 width="stretch",
@@ -145,6 +146,7 @@ def render_onboarding_screen(
             st.code(pending_uid, language=None)
             if st.button(
                 "Continue to app",
+                icon=":material/arrow_forward:",
                 type="primary",
                 key="onboard_enter_created_btn",
                 width="stretch",
@@ -189,6 +191,7 @@ def render_onboarding_screen(
 
         if st.button(
             "Save and continue",
+            icon=":material/check_circle:",
             type="primary",
             key="onboard_skip_btn",
             width="stretch",
@@ -228,6 +231,7 @@ def render_onboarding_screen(
 
         if st.button(
             "Erase everything",
+            icon=":material/delete_sweep:",
             type="secondary",
             key="onboard_erase_btn",
             width="stretch",

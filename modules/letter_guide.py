@@ -275,6 +275,7 @@ def render_letter_guide(
 
             if st.button(
                 "Regenerate plan",
+                icon=":material/refresh:",
                 type="primary",
                 key="letter_regen_btn",
                 width="stretch",
@@ -305,6 +306,7 @@ def render_letter_guide(
 
             if st.button(
                 "Clear and add a new document",
+                icon=":material/note_add:",
                 type="secondary",
                 key="letter_clear_btn",
                 width="stretch",
@@ -352,6 +354,7 @@ def render_letter_guide(
             )
             if st.button(
                 "Mask this too",
+                icon=":material/visibility_off:",
                 type="secondary",
                 key="letter_manual_mask_btn",
                 width="stretch",
@@ -385,6 +388,7 @@ def render_letter_guide(
 
             if st.button(
                 "Generate action plan",
+                icon=":material/auto_awesome:",
                 type="primary",
                 disabled=not allowed,
                 key="letter_generate_plan_btn",
@@ -412,6 +416,7 @@ def render_letter_guide(
 
             if st.button(
                 "Clear and add a new document",
+                icon=":material/note_add:",
                 type="secondary",
                 key="letter_review_clear_btn",
                 width="stretch",
@@ -435,6 +440,7 @@ def render_letter_guide(
                 with st.container(key="navy_pill_letter_cam"):
                     st.button(
                         "Camera scanner",
+                        icon=":material/photo_camera:",
                         type="secondary",
                         key="letter_mode_camera_btn",
                         on_click=_set_letter_input_mode,
@@ -444,6 +450,7 @@ def render_letter_guide(
             else:
                 st.button(
                     "Camera scanner",
+                    icon=":material/photo_camera:",
                     type="secondary",
                     key="letter_mode_camera_btn",
                     on_click=_set_letter_input_mode,
@@ -455,6 +462,7 @@ def render_letter_guide(
                 with st.container(key="navy_pill_letter_file"):
                     st.button(
                         "File upload",
+                        icon=":material/upload_file:",
                         type="secondary",
                         key="letter_mode_file_btn",
                         on_click=_set_letter_input_mode,
@@ -464,6 +472,7 @@ def render_letter_guide(
             else:
                 st.button(
                     "File upload",
+                    icon=":material/upload_file:",
                     type="secondary",
                     key="letter_mode_file_btn",
                     on_click=_set_letter_input_mode,
@@ -526,6 +535,7 @@ def render_letter_guide(
                 )
                 st.button(
                     "Allow & open camera",
+                    icon=":material/videocam:",
                     type="primary",
                     key="letter_allow_camera_btn",
                     on_click=_set_letter_camera_allowed,
@@ -540,6 +550,7 @@ def render_letter_guide(
                 )
                 st.button(
                     "Close camera",
+                    icon=":material/videocam_off:",
                     type="secondary",
                     key="letter_close_camera_btn",
                     on_click=_set_letter_camera_allowed,
@@ -602,6 +613,7 @@ def render_letter_guide(
 
         if st.button(
             "Find personal details",
+            icon=":material/shield:",
             type="primary",
             key="letter_find_pii_btn",
             width="stretch",
@@ -622,6 +634,7 @@ def render_letter_guide(
 
         if st.button(
             "Use sample letter",
+            icon=":material/description:",
             type="secondary",
             key="letter_load_sample_btn",
             width="stretch",
@@ -638,6 +651,7 @@ def render_letter_guide(
 
         if st.button(
             "Clear",
+            icon=":material/restart_alt:",
             type="secondary",
             key="letter_input_clear_btn",
             width="stretch",
