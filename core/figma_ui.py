@@ -396,13 +396,21 @@ def inject_figma_styles() -> None:
         }}
 
         /* Modern touch-slideable top nav bar flanked by < > arrow buttons */
-        div[class*="st-key-top_nav_carousel"] > div[data-testid="stHorizontalBlock"],
-        div[class*="st-key-top_nav_carousel"] > div {{
-            gap: 0.35rem !important;
-            align-items: center !important;
+        div[class*="st-key-top_nav_carousel"] {{
+            display: flex !important;
+            flex-direction: row !important;
             flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 6px !important;
+            width: 100% !important;
+            margin-bottom: 6px !important;
         }}
         div[class*="st-key-top_nav_strip"] {{
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 6px !important;
             overflow-x: auto !important;
             overflow-y: hidden !important;
             -webkit-overflow-scrolling: touch !important;
@@ -411,26 +419,29 @@ def inject_figma_styles() -> None:
             scrollbar-width: none !important;
             flex: 1 1 0% !important;
             min-width: 0 !important;
-            padding: 3px 2px !important;
+            padding: 12px 4px !important;
+            margin: -8px 0 !important;
         }}
         div[class*="st-key-top_nav_strip"]::-webkit-scrollbar {{
             display: none !important;
         }}
         div[class*="st-key-top_nav_strip"] > div {{
-            flex-wrap: nowrap !important;
-            gap: 0.35rem !important;
-            align-items: center !important;
-            width: max-content !important;
-            min-width: 100% !important;
-        }}
-        div[class*="st-key-top_nav_strip"] div.stButton {{
             flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
             scroll-snap-align: center !important;
         }}
+        div[class*="st-key-top_nav_strip"] div.stButton {{
+            width: auto !important;
+        }}
+        div[class*="st-key-top_nav_strip"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-top_nav_strip"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
         div[class*="st-key-top_nav_strip"] div.stButton > button {{
             font-size: 13px !important;
-            padding: 0.46rem 0.78rem !important;
+            padding: 0.44rem 0.82rem !important;
             min-height: 38px !important;
+            height: 38px !important;
             white-space: nowrap !important;
             width: auto !important;
         }}
@@ -441,6 +452,8 @@ def inject_figma_styles() -> None:
         /* Left & right < > slideable carousel arrow controls */
         div[class*="st-key-nav_arrow_"] {{
             flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
         }}
         div[class*="st-key-nav_arrow_"] div.stButton > button[data-testid="stBaseButton-secondary"],
         div[class*="st-key-nav_arrow_"] div.stButton > button[kind="secondary"],
