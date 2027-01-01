@@ -89,9 +89,36 @@ def inject_figma_styles() -> None:
             color: #FFFFFF !important;
         }}
 
-        /* Smooth tab & card entrance animations */
+        /* Smooth directional screen transitions & subtle animations */
+        html,
+        body,
+        [data-testid="stAppViewContainer"] {{
+            scrollbar-gutter: stable !important;
+            overflow-x: hidden !important;
+        }}
+        @keyframes civicScreenEnterNext {{
+            0%   {{ opacity: 0; transform: translate3d(16px, 2px, 0) scale(0.994); }}
+            100% {{ opacity: 1; transform: translate3d(0, 0, 0) scale(1); }}
+        }}
+        @keyframes civicScreenEnterPrev {{
+            0%   {{ opacity: 0; transform: translate3d(-16px, 2px, 0) scale(0.994); }}
+            100% {{ opacity: 1; transform: translate3d(0, 0, 0) scale(1); }}
+        }}
+        div[class*="st-key-page_stage_next_"] {{
+            animation: civicScreenEnterNext 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: opacity, transform;
+        }}
+        div[class*="st-key-page_stage_prev_"] {{
+            animation: civicScreenEnterPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: opacity, transform;
+        }}
+        /* Soften Streamlit stale-rerun fade so tab switches feel silky instead of flashing */
+        [data-stale="true"] {{
+            transition: opacity 0.16s ease !important;
+            opacity: 0.72 !important;
+        }}
         @keyframes civicFadeSlideIn {{
-            0%   {{ opacity: 0; transform: translateY(7px); }}
+            0%   {{ opacity: 0; transform: translateY(6px); }}
             100% {{ opacity: 1; transform: translateY(0px); }}
         }}
         @keyframes civicPulseDot {{
@@ -120,14 +147,13 @@ def inject_figma_styles() -> None:
             margin-right: auto !important;
         }}
 
-        /* White 22px bordered section cards with smooth entrance */
+        /* White 22px bordered section cards */
         div[class*="st-key-white_card_"],
         div[data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: {card_bg} !important;
             border: 1px solid {card_border} !important;
             border-radius: 22px !important;
             box-shadow: {card_shadow} !important;
-            animation: civicFadeSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
             transition: border-color 0.18s ease, box-shadow 0.2s ease !important;
         }}
         div[class*="st-key-white_card_"] {{
@@ -395,7 +421,7 @@ def inject_figma_styles() -> None:
             box-shadow: 0 6px 18px rgba(79, 70, 229, 0.44) !important;
         }}
 
-        /* Modern touch-slideable top nav bar flanked by < > arrow buttons */
+        /* Modern touch-slideable top nav bar flanked by < > arrow buttons — zero scrollbars, smooth edges */
         div[class*="st-key-top_nav_carousel"] {{
             display: flex !important;
             flex-direction: row !important;
@@ -403,6 +429,7 @@ def inject_figma_styles() -> None:
             align-items: center !important;
             gap: 6px !important;
             width: 100% !important;
+            height: 54px !important;
             margin-bottom: 6px !important;
         }}
         div[class*="st-key-top_nav_strip"] {{
@@ -417,13 +444,21 @@ def inject_figma_styles() -> None:
             scroll-snap-type: x proximity !important;
             scroll-behavior: smooth !important;
             scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
             flex: 1 1 0% !important;
             min-width: 0 !important;
-            padding: 12px 4px !important;
-            margin: -8px 0 !important;
+            height: 54px !important;
+            padding: 8px 10px !important;
+            margin: 0 !important;
+            -webkit-mask-image: linear-gradient(to right, transparent 0px, black 10px, black calc(100% - 10px), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0px, black 10px, black calc(100% - 10px), transparent 100%);
         }}
-        div[class*="st-key-top_nav_strip"]::-webkit-scrollbar {{
+        div[class*="st-key-top_nav_strip"]::-webkit-scrollbar,
+        div[class*="st-key-top_nav_strip"] *::-webkit-scrollbar {{
             display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
         }}
         div[class*="st-key-top_nav_strip"] > div {{
             flex: 0 0 auto !important;
@@ -431,6 +466,8 @@ def inject_figma_styles() -> None:
             min-width: 0 !important;
             max-width: none !important;
             scroll-snap-align: center !important;
+            display: flex !important;
+            align-items: center !important;
         }}
         div[class*="st-key-top_nav_strip"] div.stButton {{
             width: auto !important;
@@ -438,15 +475,24 @@ def inject_figma_styles() -> None:
         div[class*="st-key-top_nav_strip"] div.stButton > button[data-testid="stBaseButton-secondary"],
         div[class*="st-key-top_nav_strip"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
         div[class*="st-key-top_nav_strip"] div.stButton > button {{
+            box-sizing: border-box !important;
             font-size: 13px !important;
-            padding: 0.44rem 0.82rem !important;
-            min-height: 38px !important;
-            height: 38px !important;
+            padding: 0 0.85rem !important;
+            min-height: 36px !important;
+            height: 36px !important;
+            line-height: 1 !important;
+            border-width: 1.5px !important;
             white-space: nowrap !important;
             width: auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }}
         div[class*="st-key-top_nav_strip"] div.stButton > button p {{
             font-size: 13px !important;
+            line-height: 1 !important;
+            margin: 0 !important;
             white-space: nowrap !important;
         }}
         /* Left & right < > slideable carousel arrow controls */

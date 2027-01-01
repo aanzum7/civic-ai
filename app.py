@@ -111,11 +111,14 @@ def main() -> None:
 
     active_view = _resolve_active_tab()
 
-    # Persistent Figma Gradient Hero Header + 5-Pill Top Bar (no sidebar!)
+    # Persistent Figma Gradient Hero Header + Touch-Slideable < > Top Bar (no sidebar!)
     render_hero_header(format_context_subtitle(state.context))
     render_top_pill_nav(active_tab=active_view)
 
-    _dispatch_page(active_view=active_view, state=state, service=service, store=store)
+    nav_dir = str(st.session_state.get("nav_transition_dir", "next"))
+    stage_dir = "prev" if nav_dir == "prev" else "next"
+    with st.container(key=f"page_stage_{stage_dir}_{active_view.lower()}"):
+        _dispatch_page(active_view=active_view, state=state, service=service, store=store)
 
 
 if __name__ == "__main__":

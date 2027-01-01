@@ -30,6 +30,14 @@ def navigate_to(target_key: str) -> None:
     """Callback-safe navigation matching exact Figma 5-tab top pill transitions."""
     if target_key not in NAV_OPTIONS:
         target_key = "Home"
+
+    prev_key = str(st.session_state.get("active_nav", "Home"))
+    if not st.session_state.get("onboarding_completed", False) and prev_key != "Privacy":
+        prev_key = "Home"
+    prev_idx = NAV_OPTIONS.index(prev_key) if prev_key in NAV_OPTIONS else 0
+    next_idx = NAV_OPTIONS.index(target_key)
+    st.session_state["nav_transition_dir"] = "prev" if next_idx < prev_idx else "next"
+
     st.session_state["active_nav"] = target_key
     if target_key == "Home":
         st.session_state["onboarding_completed"] = False
