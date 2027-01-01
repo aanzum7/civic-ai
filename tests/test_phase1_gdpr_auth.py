@@ -139,12 +139,16 @@ class TestPhase1GDPRAuth(unittest.TestCase):
         self.assertFalse(session["m1_redaction_approved"])
 
     def test_p1_t3_st2_s1_apptest_home_and_rights_drawer(self) -> None:
-        """Step P1.T3.ST2.S1: Verify app.py renders cleanly via AppTest with Guest & GDPR Rights."""
+        """Step P1.T3.ST2.S1: Verify app.py renders cleanly via AppTest with Guest & GDPR Privacy tab."""
         at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
         self.assertFalse(at.exception, f"Unexpected Streamlit exception: {at.exception}")
         self.assertTrue(at.session_state["is_guest"])
         self.assertEqual(at.session_state["user_id"], GUEST_USER_ID)
+        self.assertEqual(len(at.sidebar), 0, "Sidebar must not be rendered in Figma UI.")
 
+        # Navigate directly to Privacy tab via 5-pill top bar and verify live GDPR status
+        at.button(key="top_nav_privacy").click().run()
+        self.assertFalse(at.exception, f"Privacy tab render failed: {at.exception}")
         captions = " ".join(c.value for c in at.caption)
         self.assertIn("GDPR Privacy-by-Design Active", captions)
         self.assertIn("Guest (RAM-Only)", captions)

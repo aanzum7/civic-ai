@@ -84,31 +84,36 @@ class TestPhase4ComplianceDeploy(unittest.TestCase):
         )
 
     def test_p4_t2_st1_s1_e2e_streamlit_apptest_smoke(self) -> None:
-        """Step P4.T2.ST1.S1: Run full headless AppTest across gated onboarding, mobile nav & Art. 17 purge."""
+        """Step P4.T2.ST1.S1: Run full headless AppTest across Home, 5-pill top nav & 2-step Art. 17 purge."""
         at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
         self.assertFalse(at.exception, f"Initial onboarding render failed: {at.exception}")
         self.assertFalse(at.session_state["onboarding_completed"])
+        self.assertEqual(len(at.sidebar), 0, "Sidebar must not be rendered.")
 
-        # Step 1: Tap 'Skip & continue (Guest mode — no tracking)' to unlock mobile workspace
+        # Step 1: Tap 'Save and continue' on Home to enter Letters
         at.button(key="onboard_skip_btn").click().run()
-        self.assertFalse(at.exception, f"Skip onboarding flow failed: {at.exception}")
+        self.assertFalse(at.exception, f"Home save & continue flow failed: {at.exception}")
         self.assertTrue(at.session_state["onboarding_completed"])
         self.assertTrue(at.session_state["is_guest"])
 
-        # Step 2: Navigate via sidebar feature buttons (Cues -> Food -> Privacy)
+        # Step 2: Navigate via 5-pill top navigation bar (Cues -> Food -> Privacy)
         for nav_key in ("cues", "food", "privacy"):
-            at.button(key=f"sidebar_nav_{nav_key}").click().run()
-            self.assertFalse(at.exception, f"Sidebar nav '{nav_key}' failed: {at.exception}")
+            at.button(key=f"top_nav_{nav_key}").click().run()
+            self.assertFalse(at.exception, f"Top nav '{nav_key}' failed: {at.exception}")
 
-        # Step 3: Open Data Sovereignty inside Privacy & Account tab, trigger Art. 17 Purge
-        at.session_state["privacy_hub_section"] = "Data Sovereignty"
-        at.run()
-        self.assertFalse(at.exception, f"Data Sovereignty render failed: {at.exception}")
-
+        # Step 3: Trigger 2-step Art. 17 Purge (Delete my data -> Yes, delete -> Start again)
         at.button(key="gdpr_purge_all_btn").click().run()
-        self.assertFalse(at.exception, f"Purge flow failed: {at.exception}")
+        self.assertFalse(at.exception, f"Delete confirmation view failed: {at.exception}")
+        self.assertEqual(at.session_state["privacy_subview"], "confirm")
+
+        at.button(key="gdpr_purge_confirm_btn").click().run()
+        self.assertFalse(at.exception, f"Purge confirmation flow failed: {at.exception}")
         self.assertTrue(at.session_state["is_guest"])
         self.assertEqual(at.session_state["user_id"], GUEST_USER_ID)
+        self.assertEqual(at.session_state["privacy_subview"], "deleted")
+
+        at.button(key="privacy_start_again_btn").click().run()
+        self.assertFalse(at.exception, f"Start again after delete failed: {at.exception}")
         self.assertFalse(at.session_state["onboarding_completed"])
 
     def test_p4_t2_st1_s2_deployment_and_code_hygiene(self) -> None:

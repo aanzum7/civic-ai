@@ -7,16 +7,16 @@ headless = true
 gatherUsageStats = false
 
 [theme]
-# CivicAssistant Clickable MVP — Exact Figma Palette (Light default + Dark switchable)
+# CivicAssistant — Exact Figma Palette (XLflu9521hR4E8F38LADbI)
 base = "light"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
 headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap"
 codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
 baseFontSize = 15
-baseRadius = "20px"
-buttonRadius = "30px"
+baseRadius = "14px"
+buttonRadius = "full"
 showWidgetBorder = true
-showSidebarBorder = true
+showSidebarBorder = false
 linkUnderline = false
 
 [theme.light]
@@ -32,14 +32,7 @@ greenColor = "#0F766E"
 blueColor = "#4F46E5"
 violetColor = "#6366F1"
 orangeColor = "#FF7A59"
-redColor = "#E11D48"
-
-[theme.light.sidebar]
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F5FF"
-textColor = "#141B3C"
-borderColor = "#E2E5F6"
-primaryColor = "#4F46E5"
+redColor = "#B91C1C"
 
 [theme.dark]
 primaryColor = "#4F46E5"
@@ -54,11 +47,4 @@ greenColor = "#2EE6C5"
 blueColor = "#818CF8"
 violetColor = "#A78BFA"
 orangeColor = "#FF7A59"
-redColor = "#FB7185"
-
-[theme.dark.sidebar]
-backgroundColor = "#0A0E24"
-secondaryBackgroundColor = "#171E3E"
-textColor = "#F4F5FF"
-borderColor = "#29325C"
-primaryColor = "#4F46E5"
+redColor = "#EF4444"

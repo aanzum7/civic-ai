@@ -1,4 +1,4 @@
-"""Privacy & Account Hub — Account Management, Data Sovereignty (Art. 15/17/20) & GDPR Policy."""
+"""Privacy & Data Control — Exact Figma Privacy Screens (Download, 2-Step Delete, GDPR Cards)."""
 
 from __future__ import annotations
 
@@ -7,72 +7,156 @@ import streamlit as st
 from core.auth_storage import (
     GUEST_USER_ID,
     StateStorageBackend,
+    authenticate_account,
+    create_pseudonymous_account,
     export_user_data_json,
-    get_accessible_user_data,
     import_user_data_json,
     persist_if_tracked,
     purge_user_data,
+    validate_pin,
 )
 from core.error_logger import log_error
-from core.figma_ui import render_hero_header, render_tint_card
-from core.gdpr_notices import GDPR_STEP_NOTICES, format_global_gdpr_status
+from core.figma_ui import render_card_heading, render_tint_card
+from core.gdpr_notices import format_global_gdpr_status
 from core.models import UserState
 from modules.navigation import active_theme_label
-from modules.onboarding import apply_context_change
+
+GDPR_PRINCIPLES_ITEMS: list[tuple[str, str]] = [
+    ("Lawful, fair, transparent · 5(1)(a)", "We say what is used and why."),
+    ("Purpose limitation · 5(1)(b)", "Data is used only for the help you ask for."),
+    ("Data minimisation · 5(1)(c)", "Only cities, diet and what you upload."),
+    ("Accuracy · 5(1)(d)", "You can correct your details on Home."),
+    ("Storage limitation · 5(1)(e)", "Closing the app clears your session."),
+    (
+        "Integrity and confidentiality · 5(1)(f)",
+        "Personal details in letter text are masked for review.",
+    ),
+    ("Accountability · 5(2)", "The app owner must be able to show compliance."),
+]
+
+GDPR_RIGHTS_ITEMS: list[tuple[str, str]] = [
+    ("Clear information · Art. 12–13", "Plain explanation before data is used."),
+    ("Access · Art. 15", "See the data held about you."),
+    ("Correction · Art. 16", "Fix wrong data."),
+    ("Erasure · Art. 17", "Delete your data."),
+    ("Restriction · Art. 18", "Ask to pause processing."),
+    (
+        "Portability · Art. 20",
+        "Get data you provided in a machine-readable file.",
+    ),
+    ("Objection · Art. 21", "Object to certain processing."),
+    (
+        "Automated decisions · Art. 22",
+        "Protection against solely automated decisions with legal or similar effect.",
+    ),
+    (
+        "Complaint · Art. 77",
+        "Complain to a data protection authority, e.g. in Hamburg.",
+    ),
+]
+
+GDPR_PROTECTION_ITEMS: list[tuple[str, str]] = [
+    ("Lawful basis · Art. 6", "To be confirmed by the app owner."),
+    ("By design and default · Art. 25", "Guest use and masking are built into the flow."),
+    (
+        "Security · Art. 32",
+        "Appropriate technical and organisational measures are required.",
+    ),
+    ("Transfers · Art. 44–46", "AI providers outside the EU need valid safeguards."),
+    ("Contact", "Add the app owner’s name and email here."),
+]
 
 
-def _render_context_editor(
+def _render_optional_account_and_restore(
     state: UserState,
     store: StateStorageBackend,
-    form_key: str,
 ) -> None:
-    """Compact City & Diet preference editor."""
-    ctx = state.context
-    with st.form(form_key, border=False):
-        c1, c2 = st.columns(2)
-        with c1:
-            origin_city = st.text_input("Home city", value=ctx.origin_city)
-            current_city = st.text_input("City you live in now", value=ctx.current_city)
-        with c2:
-            origin_country = st.text_input("Home country", value=ctx.origin_country)
-            current_country = st.text_input("Country you live in now", value=ctx.current_country)
-        diet = st.segmented_control(
-            "Diet",
-            options=["Veg", "Non-Veg"],
-            default=ctx.diet,
-            key=f"{form_key}_diet",
-            width="stretch",
-        )
-        if st.form_submit_button("Save", type="primary", width="stretch"):
-            apply_context_change(
-                state, origin_country, origin_city, current_country, current_city, diet
+    """Keep optional Pseudonymous ID (Create/Login/Logout) & Art. 20 JSON restore accessible."""
+    with st.expander("Optional: Saved ID & backup restore", expanded=False):
+        if state.is_guest:
+            st.caption("Currently in Guest mode (RAM-only). Optionally create or sign in with a random ID.")
+            opt_mode = st.segmented_control(
+                "Account mode",
+                options=["Login", "Create ID"],
+                default="Login",
+                key="privacy_opt_id_mode",
+                label_visibility="collapsed",
+                width="stretch",
             )
-            st.session_state["context_confirmed"] = True
-            persist_if_tracked(state, store)
-            st.toast("Saved.", icon=":material/check_circle:")
-            st.rerun()
+            if opt_mode == "Create ID":
+                new_pin = st.text_input(
+                    "4-digit PIN",
+                    type="password",
+                    max_chars=4,
+                    placeholder="••••",
+                    key="privacy_new_pin_input",
+                )
+                if st.button(
+                    "Create random ID",
+                    type="primary",
+                    key="privacy_create_id_btn",
+                    width="stretch",
+                ):
+                    if not validate_pin(new_pin):
+                        st.error("Enter 4 digits (0000–9999).")
+                    else:
+                        new_uid, new_state = create_pseudonymous_account(
+                            pin=new_pin,
+                            store=store,
+                            current_state=state,
+                        )
+                        st.session_state["user_state"] = new_state
+                        st.session_state["is_guest"] = False
+                        st.session_state["user_id"] = new_uid
+                        st.session_state["pending_new_user_id"] = new_uid
+                        st.session_state["active_nav"] = "Home"
+                        st.session_state["onboarding_completed"] = False
+                        st.rerun()
+            else:
+                with st.form("privacy_login_form", border=False):
+                    login_uid = st.text_input(
+                        "Random ID",
+                        placeholder="USR-XXXX-XXXX",
+                        key="privacy_login_uid",
+                    )
+                    login_pin = st.text_input(
+                        "4-digit PIN",
+                        type="password",
+                        max_chars=4,
+                        placeholder="••••",
+                        key="privacy_login_pin",
+                    )
+                    if st.form_submit_button("Login", type="primary", width="stretch"):
+                        loaded = authenticate_account(login_uid, login_pin, store)
+                        if loaded is None:
+                            st.error("Invalid ID or PIN.")
+                        else:
+                            st.session_state["user_state"] = loaded
+                            st.session_state["is_guest"] = False
+                            st.session_state["user_id"] = loaded.user_id
+                            st.session_state["onboarding_completed"] = True
+                            st.session_state["context_confirmed"] = True
+                            st.toast(f"Welcome back · {loaded.user_id}", icon=":material/check_circle:")
+                            st.rerun()
+        else:
+            st.markdown(f"Signed in as `{state.user_id}`")
+            if st.button(
+                "Log out to Guest mode",
+                type="secondary",
+                key="acct_logout_btn",
+                width="stretch",
+            ):
+                st.session_state["user_state"] = UserState(user_id=GUEST_USER_ID, is_guest=True)
+                st.session_state["is_guest"] = True
+                st.session_state["user_id"] = GUEST_USER_ID
+                st.session_state["onboarding_completed"] = False
+                st.session_state["context_confirmed"] = False
+                st.session_state["active_nav"] = "Home"
+                st.toast("Logged out.", icon=":material/logout:")
+                st.rerun()
 
-
-def _render_data_sovereignty_controls(
-    state: UserState,
-    store: StateStorageBackend,
-) -> None:
-    """Render self-service GDPR Art. 15 (View), Art. 20 (Export/Restore) & Art. 17 (Erase)."""
-    with st.expander("View stored data · Art. 15", expanded=False, icon=":material/visibility:"):
-        st.json(get_accessible_user_data(state), expanded=False)
-
-    portable_json = export_user_data_json(state)
-    st.download_button(
-        label="Export JSON · Art. 20",
-        data=portable_json.encode("utf-8"),
-        file_name=f"civicassistant_{state.user_id.lower()}.json",
-        mime="application/json",
-        icon=":material/download:",
-        key="privacy_export_json_btn",
-        width="stretch",
-    )
-
-    with st.expander("Restore JSON backup", expanded=False, icon=":material/upload:"):
+        st.divider()
+        st.caption("Restore a previously downloaded `civicassistant-data.json` backup (Art. 20):")
         imported_file = st.file_uploader(
             "Upload exported JSON",
             type=["json"],
@@ -94,99 +178,135 @@ def _render_data_sovereignty_controls(
                 log_error("backup_restore", exc)
                 st.error(f"Invalid JSON: {exc}")
 
-    if st.button(
-        "Delete all my data · Art. 17",
-        type="primary",
-        icon=":material/delete_forever:",
-        key="gdpr_purge_all_btn",
-        width="stretch",
-    ):
-        purge_user_data(st.session_state, store=store)
-        st.toast("All data erased.", icon=":material/delete_forever:")
-        st.rerun()
+        theme_name = active_theme_label()
+        st.caption(f"Active theme: {theme_name} (switch via ⋮ → Settings → Choose app theme).")
 
 
 def render_privacy_hub(
     state: UserState,
     store: StateStorageBackend,
 ) -> None:
-    """Render Privacy & Account Hub with Figma gradient header & clean rounded cards."""
-    render_hero_header("Privacy & account")
+    """Render exact Figma Privacy screens (`privacy`, `privacyDownload`, `privacyConfirm`, `privacyDeleted`)."""
+    st.session_state.setdefault("privacy_subview", "main")
+    subview = str(st.session_state.get("privacy_subview", "main"))
 
-    st.session_state.setdefault("privacy_hub_section", "Account")
-    section = st.segmented_control(
-        "Section",
-        options=["Account", "Data Sovereignty", "Privacy & GDPR"],
-        key="privacy_hub_section",
-        label_visibility="collapsed",
-        width="stretch",
-    )
-
-    if section == "Data Sovereignty":
-        _render_data_sovereignty_controls(state=state, store=store)
-        return
-
-    if section == "Privacy & GDPR":
-        render_tint_card(
-            "GDPR Privacy-by-Design Active",
-            format_global_gdpr_status(is_guest=state.is_guest, user_id=state.user_id),
-        )
+    # ── SUBVIEW: DOWNLOAD MY DATA (`privacyDownload` frame) ───────────────────────
+    if subview == "download":
+        portable_json = export_user_data_json(state)
         with st.container(border=True):
-            st.markdown(
-                ":material/lock: **Data Sovereignty** — GDPR compliance via strict local/RAM processing  \n"
-                ":material/account_tree: **Open-Source Transparency** — Auditable local models prevent black-box surveillance  \n"
-                ":material/balance: **Equity & Inclusion** — Bridges civic barriers for newcomers  \n"
-                ":material/verified: **Bounded GenAI Utility** — Grounded summaries with clear non-legal disclaimers"
+            render_card_heading(
+                "Your data file is ready",
+                "Live preview of civicassistant-data.json (Art. 15 and 20)",
             )
-        for step_id in range(1, 8):
-            notice = GDPR_STEP_NOTICES[step_id]
-            articles = ", ".join(notice.articles)
-            with st.expander(f"{step_id}. {notice.step_title} · {articles}", expanded=False):
-                st.caption(notice.user_notice)
-                st.markdown(
-                    f"- **Data:** {notice.data_used}\n"
-                    f"- **Protection:** {notice.technical_protection}\n"
-                    f"- **Destination:** {notice.destination}"
-                )
+            st.code(portable_json, language="json")
+            st.download_button(
+                label="Download civicassistant-data.json",
+                data=portable_json.encode("utf-8"),
+                file_name="civicassistant-data.json",
+                mime="application/json",
+                key="privacy_export_json_btn",
+                width="stretch",
+            )
+            if st.button(
+                "Back to Privacy",
+                type="secondary",
+                key="privacy_back_from_download_btn",
+                width="stretch",
+            ):
+                st.session_state["privacy_subview"] = "main"
+                st.rerun()
         return
 
-    with st.container(border=True):
-        if state.is_guest:
-            st.markdown("**Session:** :green-badge[Guest · RAM-Only]")
+    # ── SUBVIEW: DELETE CONFIRMATION (`privacyConfirm` frame) ─────────────────────
+    if subview == "confirm":
+        with st.container(border=True):
+            render_card_heading(
+                "Delete your data?",
+                "This removes your details, letter, results and points. It cannot be undone (Art. 17).",
+            )
+            with st.container(key="danger_pill_privacy_confirm"):
+                if st.button(
+                    "Yes, delete",
+                    type="secondary",
+                    key="gdpr_purge_confirm_btn",
+                    width="stretch",
+                ):
+                    purge_user_data(st.session_state, store=store)
+                    st.session_state["active_nav"] = "Privacy"
+                    st.session_state["onboarding_completed"] = True
+                    st.session_state["privacy_subview"] = "deleted"
+                    st.rerun()
+
             if st.button(
-                "Login or create ID",
+                "Cancel",
+                type="secondary",
+                key="privacy_cancel_delete_btn",
+                width="stretch",
+            ):
+                st.session_state["privacy_subview"] = "main"
+                st.rerun()
+        return
+
+    # ── SUBVIEW: DELETED CONFIRMATION (`privacyDeleted` frame) ────────────────────
+    if subview == "deleted":
+        with st.container(border=True):
+            render_card_heading(
+                "Your data is deleted",
+                "The session is now empty.",
+            )
+            if st.button(
+                "Start again",
                 type="primary",
-                icon=":material/login:",
-                key="acct_login_create_btn",
+                key="privacy_start_again_btn",
                 width="stretch",
             ):
+                st.session_state["privacy_subview"] = "main"
+                st.session_state["active_nav"] = "Home"
                 st.session_state["onboarding_completed"] = False
                 st.rerun()
-        else:
-            st.markdown(f"**Signed in:** :blue-badge[{state.user_id}]")
-            if st.button(
-                "Log out (Guest mode)",
-                icon=":material/logout:",
-                key="acct_logout_btn",
-                width="stretch",
-            ):
-                st.session_state["user_state"] = UserState(user_id=GUEST_USER_ID, is_guest=True)
-                st.session_state["is_guest"] = True
-                st.session_state["user_id"] = GUEST_USER_ID
-                st.session_state["onboarding_completed"] = False
-                st.session_state["context_confirmed"] = False
-                st.toast("Logged out.", icon=":material/logout:")
-                st.rerun()
+        return
 
-    with st.expander(
-        f"City & diet · {state.context.current_city} ({state.context.diet})",
-        expanded=False,
-        icon=":material/tune:",
-    ):
-        _render_context_editor(state=state, store=store, form_key="acct_context_form")
+    # ── SUBVIEW: MAIN PRIVACY SCREEN (`privacy` frame) ────────────────────────────
+    with st.container(border=True):
+        render_card_heading(
+            "Privacy & data control",
+            "No name or ID is asked. Your entries are not saved after you close the app (Art. 5(1)(c), 11, 25).",
+        )
+        st.caption(format_global_gdpr_status(is_guest=state.is_guest, user_id=state.user_id))
+
+        if st.button(
+            "Download my data",
+            type="primary",
+            key="privacy_open_download_btn",
+            width="stretch",
+        ):
+            st.session_state["privacy_subview"] = "download"
+            st.rerun()
+
+        with st.container(key="danger_pill_privacy_delete"):
+            if st.button(
+                "Delete my data",
+                type="secondary",
+                key="gdpr_purge_all_btn",
+                width="stretch",
+            ):
+                st.session_state["privacy_subview"] = "confirm"
+                st.rerun()
 
     with st.container(border=True):
-        theme_name = active_theme_label()
-        theme_icon = ":material/dark_mode:" if theme_name == "Dark" else ":material/light_mode:"
-        st.badge(f"{theme_name} theme", icon=theme_icon, color="violet")
-        st.caption("Switch Light / Dark anytime in **⋮ → Settings → Choose app theme**.")
+        render_card_heading("GDPR principles · Art. 5")
+        for title, desc in GDPR_PRINCIPLES_ITEMS:
+            render_tint_card(title, desc, title_size=14)
+
+    with st.container(border=True):
+        render_card_heading("Your rights")
+        for title, desc in GDPR_RIGHTS_ITEMS:
+            render_tint_card(title, desc, title_size=14)
+
+    with st.container(border=True):
+        render_card_heading("Protection and AI processing")
+        for title, desc in GDPR_PROTECTION_ITEMS:
+            render_tint_card(title, desc, title_size=14)
+        st.caption("Prototype information, not legal advice or a certification of compliance.")
+
+    _render_optional_account_and_restore(state=state, store=store)

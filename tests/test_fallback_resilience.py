@@ -121,7 +121,7 @@ class TestFallbackResilience(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertFalse(at.session_state["onboarding_completed"])
 
-        # Page 1 has user city/diet inputs right on the welcome page before entering modules
+        # Page 1 has user city/diet inputs right on Home before entering modules
         at.text_input(key="onboard_current_city").set_value("Munich").run()
         at.button(key="onboard_skip_btn").click().run()
         self.assertFalse(at.exception)
@@ -129,13 +129,13 @@ class TestFallbackResilience(unittest.TestCase):
         self.assertTrue(at.session_state["context_confirmed"])
         self.assertEqual(at.session_state["user_state"].context.current_city, "Munich")
 
-        # Switch to Cultural Cues: directly unlocked with user's Page 1 city ("Munich")
-        at.button(key="sidebar_nav_cues").click().run()
+        # Switch to Cultural Cues via 5-pill top nav: directly unlocked with user's city ("Munich")
+        at.button(key="top_nav_cues").click().run()
         self.assertFalse(at.exception)
-        self.assertIn("Munich", at.button(key="cues_load_btn").label)
+        self.assertEqual(at.button(key="cues_load_btn").label, "Generate 5 cues")
 
-        # Switch to Safe Food Advice: directly unlocked
-        at.button(key="sidebar_nav_food").click().run()
+        # Switch to Safe Food Advice via 5-pill top nav: directly unlocked
+        at.button(key="top_nav_food").click().run()
         self.assertFalse(at.exception)
         self.assertIsNotNone(at.button(key="food_generate_btn"))
 
@@ -262,7 +262,17 @@ class TestFallbackResilience(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         at = AppTest.from_file(str(root / "app.py"), default_timeout=15).run()
         self.assertFalse(at.exception)
-        # Figma Home -> Letters (default File upload) -> Camera permission gate -> Sample Letter -> Gate Unlock
+        self.assertEqual(len(at.sidebar), 0)
+
+        # Home -> Erase everything -> Start again -> Save and continue
+        at.button(key="onboard_erase_btn").click().run()
+        self.assertFalse(at.exception)
+        self.assertTrue(at.session_state["home_erased_notice"])
+        at.button(key="home_start_again_btn").click().run()
+        self.assertFalse(at.exception)
+        self.assertFalse(at.session_state["home_erased_notice"])
+
+        # Home -> Letters (default File upload) -> Camera permission gate -> Sample Letter -> Manual Mask -> Gate Unlock
         at.button(key="onboard_skip_btn").click().run()
         self.assertFalse(at.exception)
         self.assertEqual(at.session_state["letter_input_mode"], "file")
@@ -277,11 +287,25 @@ class TestFallbackResilience(unittest.TestCase):
         at.button(key="letter_mode_file_btn").click().run()
         self.assertFalse(at.exception)
         self.assertFalse(at.session_state["letter_camera_allowed"])
+
+        # Empty text check on Find personal details
+        at.button(key="letter_find_pii_btn").click().run()
+        self.assertFalse(at.exception)
+        self.assertTrue(at.session_state["letter_empty_notice"])
+
+        # Load sample letter -> manual mask -> check gate
         at.button(key="letter_load_sample_btn").click().run()
         self.assertFalse(at.exception)
+        at.text_input(key="letter_manual_mask_input").set_value("Wohnungsgeberbestätigung").run()
+        at.button(key="letter_manual_mask_btn").click().run()
+        self.assertFalse(at.exception)
+        self.assertIn("<CUSTOM_1>", at.session_state["m1_edited_redacted_text"])
         at.checkbox(key="letter_gate_approval_checkbox").check().run()
         self.assertFalse(at.exception)
-        at.button(key="bottom_nav_food").click().run()
+        self.assertFalse(at.button(key="letter_generate_plan_btn").disabled)
+
+        # Food tab: inline scanner always visible alongside Dishes card
+        at.button(key="top_nav_food").click().run()
         self.assertFalse(at.exception)
         self.assertEqual(at.session_state["food_scan_mode"], "file")
         self.assertFalse(at.session_state["food_camera_allowed"])
@@ -290,13 +314,142 @@ class TestFallbackResilience(unittest.TestCase):
         self.assertIsNotNone(at.button(key="food_allow_camera_btn"))
         at.button(key="food_sample_label_btn").click().run()
         self.assertFalse(at.exception)
+        self.assertIsNotNone(at.session_state["food_label_translation"])
         at.button(key="food_clear_translation_btn").click().run()
         self.assertFalse(at.exception)
-        at.button(key="bottom_nav_cues").click().run()
+        self.assertIsNone(at.session_state["food_label_translation"])
+
+        # Cues tab + Privacy Download preview + Back to Home
+        at.button(key="top_nav_cues").click().run()
         self.assertFalse(at.exception)
-        at.button(key="bottom_nav_home").click().run()
+        at.button(key="top_nav_privacy").click().run()
+        self.assertFalse(at.exception)
+        at.button(key="privacy_open_download_btn").click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state["privacy_subview"], "download")
+        at.button(key="privacy_back_from_download_btn").click().run()
+        self.assertFalse(at.exception)
+        at.button(key="top_nav_home").click().run()
         self.assertFalse(at.exception)
         self.assertFalse(at.session_state["onboarding_completed"])
+
+    def test_full_e2e_all_five_figma_tabs_end_to_end(self) -> None:
+        """Exercise every interactive button end-to-end across Home, Letters, Food, Cues & Privacy."""
+        from streamlit.testing.v1 import AppTest
+
+        root = Path(__file__).resolve().parent.parent
+        with (
+            patch(
+                "modules.letter_guide.generate_action_plan_with_fallback",
+                side_effect=lambda redacted_text, current_city, current_country, service: (
+                    __import__("core.fallback_data", fromlist=["get_fallback_action_plan"]).get_fallback_action_plan(
+                        current_city, current_country
+                    ),
+                    "fallback",
+                ),
+            ),
+            patch(
+                "modules.safe_food.fetch_local_cuisine_with_fallback",
+                side_effect=lambda context, loved_dishes, disliked_dishes, service, variant=0: (
+                    __import__("core.fallback_data", fromlist=["get_fallback_cuisine"]).get_fallback_cuisine(
+                        context, loved_dishes, disliked_dishes, variant=variant
+                    ),
+                    "fallback",
+                ),
+            ),
+            patch(
+                "modules.cultural_cues.fetch_cultural_norms_with_fallback",
+                side_effect=lambda current_country, current_city, service, variant=0: (
+                    __import__("core.fallback_data", fromlist=["get_fallback_cultural_norms"]).get_fallback_cultural_norms(
+                        current_country, current_city, variant=variant
+                    ),
+                    "fallback",
+                ),
+            ),
+        ):
+            at = AppTest.from_file(str(root / "app.py"), default_timeout=20).run()
+            self.assertFalse(at.exception)
+            self.assertEqual(len(at.sidebar), 0)
+
+            # 1. Home: change origin & diet -> Save and continue
+            at.text_input(key="onboard_origin_combined").set_value("Dhaka, Bangladesh").run()
+            at.text_input(key="onboard_current_city").set_value("Hamburg").run()
+            at.selectbox(key="onboard_diet").select("Veg").run()
+            at.button(key="onboard_skip_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state["user_state"].context.diet, "Veg")
+
+            # 2. Letters: paste manual letter text -> Find personal details -> check gate -> Generate plan -> check step 1
+            at.text_area(key="letter_raw_text_input").set_value(
+                "Herrn Rahim Ahmed, IBAN DE89 3704 0044 0532 0130 00. Bitte melden Sie Ihren Wohnsitz an."
+            ).run()
+            at.button(key="letter_find_pii_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertIsNotNone(at.session_state["m1_redaction_report"])
+            at.checkbox(key="letter_gate_approval_checkbox").check().run()
+            self.assertFalse(at.exception)
+            at.button(key="letter_generate_plan_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertGreaterEqual(len(at.session_state["user_state"].m1_action_steps), 4)
+            at.checkbox(key="letter_step_done_1").check().run()
+            self.assertFalse(at.exception)
+            self.assertIn(1, at.session_state["user_state"].m1_completed_steps)
+
+            # 3. Food: Generate 5 dishes -> Mark as tried -> Add to favourites -> Refresh order -> Clear
+            at.button(key="top_nav_food").click().run()
+            self.assertFalse(at.exception)
+            at.button(key="food_generate_btn").click().run()
+            self.assertFalse(at.exception)
+            dishes = at.session_state["user_state"].m3_dishes
+            self.assertEqual(len(dishes), 5)
+            first_id = dishes[0].id
+            first_name = dishes[0].name
+            at.button(key=f"disc_tried_btn_{first_id}").click().run()
+            self.assertFalse(at.exception)
+            self.assertIn(first_id, at.session_state["user_state"].m3_tried_ids)
+            at.button(key=f"disc_fav_btn_{first_id}").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(len(at.session_state["user_state"].m3_favorites), 1)
+            at.button(key="food_refresh_order_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertNotEqual(at.session_state["user_state"].m3_dishes[0].name, first_name)
+            at.button(key="food_clear_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(len(at.session_state["user_state"].m3_dishes), 0)
+
+            # 4. Cues: Generate 5 cues -> Mark as learned (+20 XP) -> Regenerate -> Clear
+            at.button(key="top_nav_cues").click().run()
+            self.assertFalse(at.exception)
+            at.button(key="cues_load_btn").click().run()
+            self.assertFalse(at.exception)
+            norms = at.session_state["user_state"].m2_norms
+            self.assertEqual(len(norms), 5)
+            at.button(key=f"cues_learned_btn_{norms[0].id}").click().run()
+            self.assertFalse(at.exception)
+            self.assertIn(norms[0].id, at.session_state["user_state"].m2_learned_ids)
+            at.button(key="cues_regen_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(len(at.session_state["user_state"].m2_norms), 5)
+            at.button(key="cues_clear_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(len(at.session_state["user_state"].m2_norms), 0)
+
+            # 5. Privacy: Download preview -> Back -> Delete -> Confirm -> Deleted -> Start again
+            at.button(key="top_nav_privacy").click().run()
+            self.assertFalse(at.exception)
+            at.button(key="privacy_open_download_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state["privacy_subview"], "download")
+            at.button(key="privacy_back_from_download_btn").click().run()
+            self.assertFalse(at.exception)
+            at.button(key="gdpr_purge_all_btn").click().run()
+            self.assertFalse(at.exception)
+            at.button(key="gdpr_purge_confirm_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state["privacy_subview"], "deleted")
+            at.button(key="privacy_start_again_btn").click().run()
+            self.assertFalse(at.exception)
+            self.assertFalse(at.session_state["onboarding_completed"])
 
 
 if __name__ == "__main__":
