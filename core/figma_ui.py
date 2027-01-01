@@ -395,19 +395,89 @@ def inject_figma_styles() -> None:
             box-shadow: 0 6px 18px rgba(79, 70, 229, 0.44) !important;
         }}
 
-        /* Top 5-pill nav row compact sizing so all 5 pills fit cleanly in 390–430px */
-        div[class*="st-key-top_nav_wrap"] [data-testid="stHorizontalBlock"] {{
+        /* Modern touch-slideable top nav bar flanked by < > arrow buttons */
+        div[class*="st-key-top_nav_carousel"] > div[data-testid="stHorizontalBlock"],
+        div[class*="st-key-top_nav_carousel"] > div {{
             gap: 0.35rem !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
         }}
-        div[class*="st-key-top_nav_wrap"] div.stButton > button {{
-            font-size: 12.5px !important;
-            padding: 0.48rem 0.15rem !important;
-            min-height: 40px !important;
+        div[class*="st-key-top_nav_strip"] {{
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            -webkit-overflow-scrolling: touch !important;
+            scroll-snap-type: x proximity !important;
+            scroll-behavior: smooth !important;
+            scrollbar-width: none !important;
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+            padding: 3px 2px !important;
+        }}
+        div[class*="st-key-top_nav_strip"]::-webkit-scrollbar {{
+            display: none !important;
+        }}
+        div[class*="st-key-top_nav_strip"] > div {{
+            flex-wrap: nowrap !important;
+            gap: 0.35rem !important;
+            align-items: center !important;
+            width: max-content !important;
+            min-width: 100% !important;
+        }}
+        div[class*="st-key-top_nav_strip"] div.stButton {{
+            flex: 0 0 auto !important;
+            scroll-snap-align: center !important;
+        }}
+        div[class*="st-key-top_nav_strip"] div.stButton > button {{
+            font-size: 13px !important;
+            padding: 0.46rem 0.78rem !important;
+            min-height: 38px !important;
+            white-space: nowrap !important;
+            width: auto !important;
+        }}
+        div[class*="st-key-top_nav_strip"] div.stButton > button p {{
+            font-size: 13px !important;
             white-space: nowrap !important;
         }}
-        div[class*="st-key-top_nav_wrap"] div.stButton > button p {{
-            font-size: 12.5px !important;
-            white-space: nowrap !important;
+        /* Left & right < > slideable carousel arrow controls */
+        div[class*="st-key-nav_arrow_"] {{
+            flex: 0 0 auto !important;
+        }}
+        div[class*="st-key-nav_arrow_"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-nav_arrow_"] div.stButton > button[kind="secondary"],
+        div[class*="st-key-nav_arrow_"] button {{
+            background: {card_bg} !important;
+            color: {text_primary} !important;
+            border: 1.5px solid {card_border} !important;
+            border-radius: 99px !important;
+            min-width: 34px !important;
+            width: 34px !important;
+            min-height: 36px !important;
+            height: 36px !important;
+            padding: 0 !important;
+            font-size: 18px !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: {card_shadow} !important;
+            transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease !important;
+        }}
+        div[class*="st-key-nav_arrow_"] button:hover:not(:disabled) {{
+            border-color: #2EE6C5 !important;
+            background: #141B3C !important;
+            color: #FFFFFF !important;
+            transform: scale(1.06) !important;
+            box-shadow: 0 4px 12px rgba(46, 230, 197, 0.30) !important;
+        }}
+        div[class*="st-key-nav_arrow_"] button:hover:not(:disabled) p {{
+            color: #FFFFFF !important;
+        }}
+        div[class*="st-key-nav_arrow_"] button:disabled {{
+            opacity: 0.32 !important;
+            cursor: not-allowed !important;
+            box-shadow: none !important;
+            transform: none !important;
         }}
 
         /* HIGH-SPECIFICITY Destructive red CTA (#B91C1C matching Figma Privacy Delete buttons) */
@@ -587,24 +657,52 @@ def render_xp_card(label: str, xp: int, pct: int, subtext: str | None = None) ->
     )
 
 
-def render_tint_card(title: str, body: str | None = None, title_size: int = 15) -> None:
-    """Render Figma `#EEF0FF` soft-indigo card (16px radius) for static info / results."""
+def render_tint_card(
+    title: str,
+    body: str | None = None,
+    title_size: int = 15,
+    badge: str | None = None,
+    badge_tone: str = "covered",
+) -> None:
+    """Render Figma `#EEF0FF` soft-indigo card (16px radius) with optional status badge."""
     dark = is_dark_theme()
-    bg = "#1D244B" if dark else "#EEF0FF"
+    if badge_tone == "future":
+        bg = "#251E3F" if dark else "#F6F2FF"
+        border_css = "border: 1px dashed rgba(139, 92, 246, 0.45);"
+        badge_bg = "#6D28D9" if dark else "#EDE9FE"
+        badge_fg = "#F5F3FF" if dark else "#5B21B6"
+    else:
+        bg = "#1D244B" if dark else "#EEF0FF"
+        border_css = "border: 1px solid transparent;"
+        badge_bg = "#0F766E" if dark else "#CCFBF1"
+        badge_fg = "#FFFFFF" if dark else "#0F766E"
+
     title_color = "#F4F5FF" if dark else "#141B3C"
     body_color = "#CBD5E1" if dark else "#515A7A"
+
+    badge_html = (
+        f'<div style="margin-bottom:6px;">'
+        f'<span style="display:inline-block;background:{badge_bg};color:{badge_fg};'
+        f'font-family:Inter,sans-serif;font-size:11px;font-weight:700;'
+        f'padding:2px 9px;border-radius:99px;letter-spacing:0.01em;">'
+        f'{html.escape(badge)}</span></div>'
+        if badge
+        else ""
+    )
 
     safe_title = html.escape(title)
     if body is not None:
         safe_body = html.escape(body)
         inner = (
+            f'{badge_html}'
             f'<div style="font-family:Inter,sans-serif;font-weight:700;font-size:{title_size}px;'
             f'color:{title_color};line-height:1.3;margin-bottom:5px;">{safe_title}</div>'
             f'<div style="font-family:Inter,sans-serif;font-weight:400;font-size:13px;'
-            f'color:{body_color};line-height:1.42;">{safe_body}</div>'
+            f'color:{body_color};line-height:1.45;">{safe_body}</div>'
         )
     else:
         inner = (
+            f'{badge_html}'
             f'<div style="font-family:Inter,sans-serif;font-weight:400;font-size:15px;'
             f'color:{title_color};line-height:1.42;">{safe_title}</div>'
         )
@@ -613,6 +711,7 @@ def render_tint_card(title: str, body: str | None = None, title_size: int = 15) 
         f"""
         <div style="
             background: {bg};
+            {border_css}
             border-radius: 16px;
             padding: 13px 14px;
             margin-bottom: 8px;

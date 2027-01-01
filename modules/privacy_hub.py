@@ -21,49 +21,102 @@ from core.gdpr_notices import format_global_gdpr_status
 from core.models import UserState
 from modules.navigation import active_theme_label
 
-GDPR_PRINCIPLES_ITEMS: list[tuple[str, str]] = [
-    ("Lawful, fair, transparent · 5(1)(a)", "We say what is used and why."),
-    ("Purpose limitation · 5(1)(b)", "Data is used only for the help you ask for."),
-    ("Data minimisation · 5(1)(c)", "Only cities, diet and what you upload."),
-    ("Accuracy · 5(1)(d)", "You can correct your details on Home."),
-    ("Storage limitation · 5(1)(e)", "Closing the app clears your session."),
+# Exact data used & where each safeguard is implemented in CivicAssistant
+DATA_USAGE_COVERAGE_CARDS: list[tuple[str, str, str]] = [
     (
-        "Integrity and confidentiality · 5(1)(f)",
-        "Personal details in letter text are masked for review.",
+        "Covered in Home",
+        "Origin city, current city & diet only · Art. 5(1)(c), 5(1)(d), 11, 16",
+        "Used: home city/country, current city/country, and Veg/Non-Veg choice only (no real name, email, phone, or street address). "
+        "Where covered: editable anytime on Home (`Your details`), validated by strict Pydantic schema (`SharedContext`), and kept in volatile Guest RAM by default until you close the tab or tap Erase everything.",
     ),
-    ("Accountability · 5(2)", "The app owner must be able to show compliance."),
+    (
+        "Covered in Letters",
+        "RAM-only OCR, local PII masking & human gate · Art. 4(5), 5(1)(e), 5(1)(f), 25",
+        "Used: uploaded PDF/TXT/image (max 10 MB), camera photo (off until you tap Allow & open camera), or pasted text. "
+        "Where covered: Letters reads bytes strictly in RAM via PyMuPDF + RapidOCR, zeros & wipes raw bytes immediately (`gc.collect()`), masks names/IBAN/BIC/email/phone/Steuer-ID/SVNR/passport/MRZ/addresses/IDs locally into `<TOKEN_N>` placeholders, lets you manually mask extra words, and blocks AI until you tick 'I checked the masked text' and pass the outbound PII firewall (`PIILeakGuardError`).",
+    ),
+    (
+        "Covered in Food",
+        "Cities, diet & non-personal food labels · Art. 5(1)(b), 5(1)(c), 13",
+        "Used: your cities + diet (for 5 dish ideas, cached 24h in memory) and uploaded/photographed food package or menu text (for English summary & allergen list). "
+        "Where covered: Food wipes uploaded label/menu bytes from RAM right after OCR and uses an offline fallback DB if AI is unavailable. Only non-personal food items should be scanned here.",
+    ),
+    (
+        "Covered in Cues",
+        "Current city & country only · Art. 5(1)(b), 5(1)(c)",
+        "Used: your current city and country only to generate 5 local cultural cues (cached 24h in memory). "
+        "Where covered: Cues never sends personal identifiers; learned progress and XP stay in Guest RAM (or your optional saved ID).",
+    ),
+    (
+        "Covered in Privacy",
+        "Self-service Export, 2-step Erasure & Optional Random ID · Art. 15, 17, 20, 32",
+        "Used: your session state JSON (`civicassistant-data.json`) and—only if you opt in below—a random ID (`USR-XXXX-XXXX`) + 4-digit PIN hashed with 16-byte random salt & PBKDF2-HMAC-SHA256 (100,000 iterations) in local SQLite (`civicassistant_local.db`, never storing raw PINs or documents). "
+        "Where covered: live JSON inspection/download (Art. 15/20), backup restore, irreversible 2-step Delete my data (Art. 17), and regex-sanitized failure-only error logs.",
+    ),
+    (
+        "Covered in AI Gateway",
+        "Sanitized 3-tier AI pipeline · Art. 13, 25, 32",
+        "Used: only user-approved masked letter text (Letters), cities/diet (Food & Cues), or food label text (Food). "
+        "Where covered: `core/gemini_service.py` enforces the pre-egress PII firewall before calling Tier 1 Google Gemini Free Tier or Tier 2 optional Hugging Face Inference Router, with Tier 3 built-in offline fallback (`core/fallback_data.py`).",
+    ),
 ]
 
-GDPR_RIGHTS_ITEMS: list[tuple[str, str]] = [
-    ("Clear information · Art. 12–13", "Plain explanation before data is used."),
-    ("Access · Art. 15", "See the data held about you."),
-    ("Correction · Art. 16", "Fix wrong data."),
-    ("Erasure · Art. 17", "Delete your data."),
-    ("Restriction · Art. 18", "Ask to pause processing."),
+# GDPR principles & rights actively implemented in this build
+GDPR_COVERED_RIGHTS_ITEMS: list[tuple[str, str, str]] = [
     (
-        "Portability · Art. 20",
-        "Get data you provided in a machine-readable file.",
-    ),
-    ("Objection · Art. 21", "Object to certain processing."),
-    (
-        "Automated decisions · Art. 22",
-        "Protection against solely automated decisions with legal or similar effect.",
+        "Covered · Art. 5(1)(a)–(f)",
+        "Data minimisation, accuracy & RAM-only storage",
+        "No sign-up required (Guest mode by default), 10 MB upload cap, immediate RAM byte wipe after OCR, and instant correction on Home.",
     ),
     (
-        "Complaint · Art. 77",
-        "Complain to a data protection authority, e.g. in Hamburg.",
+        "Covered · Art. 12–13 & 25",
+        "Plain-language transparency & privacy by design",
+        "In-flow notices before camera, file upload, and AI calls; mandatory human approval checkbox + outbound PII firewall on Letters.",
+    ),
+    (
+        "Covered · Art. 15, 16, 17 & 20",
+        "Access, Correction, Erasure & Portability",
+        "Edit details on Home (Art. 16), preview & download `civicassistant-data.json` (Art. 15 & 20), restore JSON backups, or wipe all session & SQLite data via 2-step Delete my data (Art. 17).",
+    ),
+    (
+        "Covered · Art. 32",
+        "Technical security controls",
+        "16-byte salted PBKDF2-HMAC-SHA256 PIN hashing (100k iterations), constant-time verification, TLS HTTPS API transport, and zero hardcoded secrets.",
     ),
 ]
 
-GDPR_PROTECTION_ITEMS: list[tuple[str, str]] = [
-    ("Lawful basis · Art. 6", "To be confirmed by the app owner."),
-    ("By design and default · Art. 25", "Guest use and masking are built into the flow."),
+# Transparent list of GDPR / production items NOT yet covered in this prototype
+FUTURE_SCOPE_PRIVACY_ITEMS: list[tuple[str, str, str]] = [
     (
-        "Security · Art. 32",
-        "Appropriate technical and organisational measures are required.",
+        "Future scope · Art. 13(1)(a)–(b)",
+        "Legal controller identity & Data Protection Officer (DPO) contact",
+        "Not covered yet: this prototype does not publish a registered legal controller entity, postal address, or dedicated DPO email/imprint.",
     ),
-    ("Transfers · Art. 44–46", "AI providers outside the EU need valid safeguards."),
-    ("Contact", "Add the app owner’s name and email here."),
+    (
+        "Future scope · Art. 6 & Art. 7",
+        "Verified lawful-basis register & consent audit ledger",
+        "Not covered yet: formal legal-counsel lawful-basis documentation per processing activity and timestamped consent withdrawal logs are planned for production launch.",
+    ),
+    (
+        "Future scope · Art. 18 & Art. 21",
+        "Granular processing restriction & formal objection workflows",
+        "Not covered yet: beyond clearing or deleting your session, there is no per-module processing pause switch or formal objection request queue yet.",
+    ),
+    (
+        "Future scope · Art. 28 & Art. 44–46",
+        "EU-resident AI hosting & signed Data Processing Agreements (DPAs)",
+        "Not covered yet: free-tier Google Gemini / Hugging Face APIs may process anonymized prompts outside the EEA without a production enterprise DPA or EU-only sovereign LLM endpoint.",
+    ),
+    (
+        "Future scope · Art. 32",
+        "End-to-end encrypted multi-device sync & passkey/OIDC auth",
+        "Not covered yet: optional saved IDs currently use local/ephemeral SQLite (`civicassistant_local.db`, which resets on cloud container restarts) rather than encrypted cloud persistence.",
+    ),
+    (
+        "Future scope · Art. 5(2), 22 & 77",
+        "Independent DPIA, compliance certification & authority complaint portal",
+        "Not covered yet: formal Data Protection Impact Assessment (DPIA), external GDPR audit certification, and direct supervisory-authority (e.g., HmbBfDI Hamburg) filing integration are planned for production.",
+    ),
 ]
 
 
@@ -293,20 +346,29 @@ def render_privacy_hub(
                 st.session_state["privacy_subview"] = "confirm"
                 st.rerun()
 
-    with st.container(border=True, key="white_card_privacy_principles"):
-        render_card_heading("GDPR principles · Art. 5")
-        for title, desc in GDPR_PRINCIPLES_ITEMS:
-            render_tint_card(title, desc, title_size=14)
+    with st.container(border=True, key="white_card_privacy_coverage"):
+        render_card_heading(
+            "Where your data is used & covered",
+            "Exact data flow across every tab in CivicAssistant.",
+        )
+        for badge, title, desc in DATA_USAGE_COVERAGE_CARDS:
+            render_tint_card(title, desc, title_size=14, badge=badge, badge_tone="covered")
 
     with st.container(border=True, key="white_card_privacy_rights"):
-        render_card_heading("Your rights")
-        for title, desc in GDPR_RIGHTS_ITEMS:
-            render_tint_card(title, desc, title_size=14)
+        render_card_heading(
+            "GDPR controls covered here",
+            "Safeguards actively enforced in this app build.",
+        )
+        for badge, title, desc in GDPR_COVERED_RIGHTS_ITEMS:
+            render_tint_card(title, desc, title_size=14, badge=badge, badge_tone="covered")
 
-    with st.container(border=True, key="white_card_privacy_protection"):
-        render_card_heading("Protection and AI processing")
-        for title, desc in GDPR_PROTECTION_ITEMS:
-            render_tint_card(title, desc, title_size=14)
-        st.caption("Prototype information, not legal advice or a certification of compliance.")
+    with st.container(border=True, key="white_card_privacy_future_scope"):
+        render_card_heading(
+            "Future scope (not yet covered)",
+            "Items intentionally outside this prototype that are planned before production rollout.",
+        )
+        for badge, title, desc in FUTURE_SCOPE_PRIVACY_ITEMS:
+            render_tint_card(title, desc, title_size=14, badge=badge, badge_tone="future")
+        st.caption("Prototype transparency notice — not legal advice or a formal GDPR compliance certification.")
 
     _render_optional_account_and_restore(state=state, store=store)

@@ -176,6 +176,37 @@ class TestPhase4ComplianceDeploy(unittest.TestCase):
         with patch.dict(sys.modules, {"spacy": fake_spacy}):
             self.assertIsNone(_try_build_presidio_analyzer())
 
+    def test_slideable_nav_arrows_and_privacy_coverage_future_scope_cards(self) -> None:
+        """Verify < > carousel arrows step cleanly across all 5 tabs and Privacy shows coverage + future scope."""
+        from modules.privacy_hub import DATA_USAGE_COVERAGE_CARDS, FUTURE_SCOPE_PRIVACY_ITEMS
+
+        self.assertGreaterEqual(len(DATA_USAGE_COVERAGE_CARDS), 5)
+        self.assertGreaterEqual(len(FUTURE_SCOPE_PRIVACY_ITEMS), 5)
+
+        at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
+        self.assertFalse(at.exception)
+        self.assertTrue(at.button(key="top_nav_prev").disabled)
+        self.assertFalse(at.button(key="top_nav_next").disabled)
+
+        # Step right across Home -> Letters -> Food -> Cues -> Privacy
+        for expected_tab in ("Letters", "Food", "Cues", "Privacy"):
+            at.button(key="top_nav_next").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state["active_nav"], expected_tab)
+
+        self.assertTrue(at.button(key="top_nav_next").disabled)
+        self.assertFalse(at.button(key="top_nav_prev").disabled)
+
+        # Verify Privacy renders both Coverage & Future Scope cards
+        rendered_md = " ".join(m.value for m in at.markdown)
+        self.assertIn("Where your data is used &amp; covered", rendered_md)
+        self.assertIn("Future scope (not yet covered)", rendered_md)
+
+        # Step back left: Privacy -> Cues
+        at.button(key="top_nav_prev").click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state["active_nav"], "Cues")
+
 
 if __name__ == "__main__":
     unittest.main()

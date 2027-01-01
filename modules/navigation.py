@@ -41,22 +41,59 @@ def navigate_to(target_key: str) -> None:
         st.session_state["privacy_subview"] = "main"
 
 
+def step_nav(delta: int) -> None:
+    """Step to the previous (-1) or next (+1) tab via the `<` / `>` carousel buttons."""
+    current = str(st.session_state.get("active_nav", "Home"))
+    if not st.session_state.get("onboarding_completed", False) and current != "Privacy":
+        current = "Home"
+    idx = NAV_OPTIONS.index(current) if current in NAV_OPTIONS else 0
+    next_idx = max(0, min(len(NAV_OPTIONS) - 1, idx + delta))
+    navigate_to(NAV_OPTIONS[next_idx])
+
+
 def render_top_pill_nav(active_tab: str) -> None:
-    """Render Figma 5-pill top navigation row (`Home | Letters | Food | Cues | Privacy`) with active indicator."""
-    with st.container(key="top_nav_wrap"):
-        cols = st.columns(5, gap="small", wrap=False)
-        for col, (nav_key, label) in zip(cols, TOP_NAV_ITEMS):
-            is_active = active_tab == nav_key
-            with col:
+    """Render touch-slideable 5-pill top nav flanked by modern `<` and `>` controls."""
+    active_idx = NAV_OPTIONS.index(active_tab) if active_tab in NAV_OPTIONS else 0
+    at_start = active_idx <= 0
+    at_end = active_idx >= len(NAV_OPTIONS) - 1
+
+    with st.container(
+        key="top_nav_carousel",
+        horizontal=True,
+        wrap=False,
+        vertical_alignment="center",
+        gap="small",
+    ):
+        with st.container(key="nav_arrow_prev", width="content"):
+            st.button(
+                "‹",
+                type="secondary",
+                key="top_nav_prev",
+                on_click=step_nav,
+                args=(-1,),
+                disabled=at_start,
+                help="Previous tab",
+            )
+
+        with st.container(
+            key="top_nav_strip",
+            horizontal=True,
+            wrap=False,
+            vertical_alignment="center",
+            gap="small",
+            width="stretch",
+        ):
+            for nav_key, label in TOP_NAV_ITEMS:
+                is_active = active_tab == nav_key
                 if is_active:
-                    with st.container(key=f"navy_pill_top_nav_{nav_key.lower()}"):
+                    with st.container(key=f"navy_pill_top_nav_{nav_key.lower()}", width="content"):
                         st.button(
                             label,
                             type="secondary",
                             key=f"top_nav_{nav_key.lower()}",
                             on_click=navigate_to,
                             args=(nav_key,),
-                            width="stretch",
+                            width="content",
                         )
                 else:
                     st.button(
@@ -65,36 +102,16 @@ def render_top_pill_nav(active_tab: str) -> None:
                         key=f"top_nav_{nav_key.lower()}",
                         on_click=navigate_to,
                         args=(nav_key,),
-                        width="stretch",
+                        width="content",
                     )
 
-    # Animated current-tab indicator bar aligned cleanly beneath the active pill
-    active_idx = NAV_OPTIONS.index(active_tab) if active_tab in NAV_OPTIONS else 0
-    left_pct = active_idx * 20
-    st.markdown(
-        f"""
-        <div style="
-            position: relative;
-            width: 100%;
-            height: 4px;
-            background: rgba(79, 70, 229, 0.12);
-            border-radius: 99px;
-            margin: 2px 0 10px 0;
-            overflow: hidden;
-        ">
-            <div style="
-                position: absolute;
-                top: 0;
-                left: {left_pct}%;
-                width: 20%;
-                height: 100%;
-                background: linear-gradient(90deg, #4F46E5 0%, #2EE6C5 50%, #0F766E 100%);
-                background-size: 200% 100%;
-                border-radius: 99px;
-                transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-                animation: civicTabLoaderShimmer 2.8s ease infinite;
-            "></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+        with st.container(key="nav_arrow_next", width="content"):
+            st.button(
+                "›",
+                type="secondary",
+                key="top_nav_next",
+                on_click=step_nav,
+                args=(1,),
+                disabled=at_end,
+                help="Next tab",
+            )
