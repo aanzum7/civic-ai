@@ -325,8 +325,17 @@ def extract_text_ram_only(file_bytes: bytes, filename: str) -> ExtractionResult:
 
 
 def _try_build_presidio_analyzer() -> Any | None:
-    """Build Presidio AnalyzerEngine with spaCy `en_core_web_sm` and EU/DE recognizers."""
+    """Build Presidio AnalyzerEngine with spaCy `en_core_web_sm` and EU/DE recognizers.
+
+    Never attempts a runtime `pip install` / `spacy download` (which fails with
+    PermissionError on read-only Streamlit Community Cloud virtualenvs).
+    """
     try:
+        import spacy  # type: ignore[import-not-found]
+
+        if not spacy.util.is_package("en_core_web_sm"):
+            return None
+
         from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer  # type: ignore[import-not-found]
         from presidio_analyzer.nlp_engine import NlpEngineProvider  # type: ignore[import-not-found]
 
@@ -383,9 +392,15 @@ def detect_pii_via_local_ollama(text: str) -> tuple[list[tuple[str, str, str]], 
     """If Ollama is running locally on localhost:11434, run 100% on-device LLM PII extraction.
 
     Returns `(items, model_name)` where each item is `(entity_type, label, exact_text)`.
-    Fails fast (< 0.4s) when Ollama is not running.
+    Fails fast (< 0.4s) when Ollama is not running, and skips immediately on Streamlit Cloud.
     """
-    base_url = os.environ.get("CIVICASSISTANT_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+    if os.environ.get("CIVICASSISTANT_DISABLE_OLLAMA", "").strip().lower() in {"1", "true", "yes"}:
+        return [], None
+    explicit_url = os.environ.get("CIVICASSISTANT_OLLAMA_URL", "").strip()
+    if not explicit_url and os.path.isdir("/mount/src"):
+        return [], None
+
+    base_url = (explicit_url or "http://127.0.0.1:11434").rstrip("/")
     try:
         with urllib.request.urlopen(f"{base_url}/api/tags", timeout=0.4) as resp:
             tags_data = json.loads(resp.read().decode("utf-8"))

@@ -193,7 +193,7 @@ def render_privacy_hub(
     # ── SUBVIEW: DOWNLOAD MY DATA (`privacyDownload` frame) ───────────────────────
     if subview == "download":
         portable_json = export_user_data_json(state)
-        with st.container(border=True):
+        with st.container(border=True, key="white_card_privacy_download"):
             render_card_heading(
                 "Your data file is ready",
                 "Live preview of civicassistant-data.json (Art. 15 and 20)",
@@ -219,7 +219,7 @@ def render_privacy_hub(
 
     # ── SUBVIEW: DELETE CONFIRMATION (`privacyConfirm` frame) ─────────────────────
     if subview == "confirm":
-        with st.container(border=True):
+        with st.container(border=True, key="white_card_privacy_confirm"):
             render_card_heading(
                 "Delete your data?",
                 "This removes your details, letter, results and points. It cannot be undone (Art. 17).",
@@ -249,7 +249,7 @@ def render_privacy_hub(
 
     # ── SUBVIEW: DELETED CONFIRMATION (`privacyDeleted` frame) ────────────────────
     if subview == "deleted":
-        with st.container(border=True):
+        with st.container(border=True, key="white_card_privacy_deleted"):
             render_card_heading(
                 "Your data is deleted",
                 "The session is now empty.",
@@ -267,7 +267,7 @@ def render_privacy_hub(
         return
 
     # ── SUBVIEW: MAIN PRIVACY SCREEN (`privacy` frame) ────────────────────────────
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_privacy_control"):
         render_card_heading(
             "Privacy & data control",
             "No name or ID is asked. Your entries are not saved after you close the app (Art. 5(1)(c), 11, 25).",
@@ -293,17 +293,17 @@ def render_privacy_hub(
                 st.session_state["privacy_subview"] = "confirm"
                 st.rerun()
 
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_privacy_principles"):
         render_card_heading("GDPR principles · Art. 5")
         for title, desc in GDPR_PRINCIPLES_ITEMS:
             render_tint_card(title, desc, title_size=14)
 
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_privacy_rights"):
         render_card_heading("Your rights")
         for title, desc in GDPR_RIGHTS_ITEMS:
             render_tint_card(title, desc, title_size=14)
 
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_privacy_protection"):
         render_card_heading("Protection and AI processing")
         for title, desc in GDPR_PROTECTION_ITEMS:
             render_tint_card(title, desc, title_size=14)

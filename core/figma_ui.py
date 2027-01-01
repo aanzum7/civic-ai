@@ -51,6 +51,7 @@ def inject_figma_styles() -> None:
     text_secondary = "#CBD5E1" if dark else "#515A7A"
     disabled_bg = "#333D66" if dark else "#B9BEDA"
     disabled_text = "#E2E8F0" if dark else "#FFFFFF"
+    card_shadow = "0 4px 18px rgba(0, 0, 0, 0.28)" if dark else "0 2px 10px rgba(20, 27, 60, 0.04)"
 
     st.markdown(
         f"""
@@ -58,41 +59,53 @@ def inject_figma_styles() -> None:
         /* Hide sidebar completely — no sidebar in CivicAssistant Figma design */
         [data-testid="stSidebar"],
         [data-testid="stSidebarCollapsedControl"],
+        [data-testid="stExpandSidebarButton"],
         [data-testid="collapsedControl"] {{
             display: none !important;
         }}
         header[data-testid="stHeader"] {{
             background: transparent !important;
         }}
-        /* Centered mobile phone column matching 390px Figma frames */
+        /* Centered mobile phone column matching 390px Figma frames (Streamlit 1.57–1.69+) */
         .stApp {{
             background-color: {canvas_bg} !important;
         }}
+        section[data-testid="stMain"] .block-container,
+        div[data-testid="stMainBlockContainer"],
         section.main .block-container {{
             max-width: 430px !important;
-            padding-top: 0.75rem !important;
+            padding-top: 2.5rem !important;
             padding-left: 0.75rem !important;
             padding-right: 0.75rem !important;
             padding-bottom: 2.5rem !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
         }}
-        /* White 22px bordered section cards */
+        /* White 22px bordered section cards (keyed + legacy fallback) */
+        div[class*="st-key-white_card_"],
         div[data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: {card_bg} !important;
             border: 1px solid {card_border} !important;
             border-radius: 22px !important;
-            padding: 6px 6px !important;
+            box-shadow: {card_shadow} !important;
+        }}
+        div[class*="st-key-white_card_"] {{
+            padding: 16px 16px !important;
         }}
         /* Soft indigo #EEF0FF 16px inner cards (action items, dishes, cues, privacy items) */
         div[class*="st-key-tint_card_"] {{
             background-color: {tint_bg} !important;
+            border: none !important;
             border-radius: 16px !important;
             padding: 14px 14px 12px 14px !important;
-            margin-bottom: 2px !important;
+            margin-bottom: 4px !important;
+            box-shadow: none !important;
         }}
         div[class*="st-key-tint_card_"] div[data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: transparent !important;
             border: none !important;
             padding: 0 !important;
+            box-shadow: none !important;
         }}
         /* Inputs & selectboxes: #F4F5FF fill, 1px #E2E5F6 border, 14px radius */
         div[data-baseweb="input"] > div,
@@ -116,8 +129,11 @@ def inject_figma_styles() -> None:
             color: {text_secondary} !important;
         }}
         /* Primary gradient pill CTA (#4F46E5 -> #0F766E, 99px radius) */
+        div.stButton > button[data-testid="stBaseButton-primary"],
         div.stButton > button[kind="primary"],
+        div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"],
         div.stFormSubmitButton > button[kind="primary"],
+        div[data-testid="stDownloadButton"] button,
         div.stDownloadButton > button {{
             background: linear-gradient(90deg, #4F46E5 0%, #0F766E 100%) !important;
             color: #FFFFFF !important;
@@ -130,19 +146,35 @@ def inject_figma_styles() -> None:
             min-height: 43px !important;
             transition: opacity 0.16s ease, transform 0.12s ease;
         }}
+        div.stButton > button[data-testid="stBaseButton-primary"] p,
+        div.stButton > button[kind="primary"] p,
+        div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"] p,
+        div[data-testid="stDownloadButton"] button p {{
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+        }}
+        div.stButton > button[data-testid="stBaseButton-primary"]:hover,
         div.stButton > button[kind="primary"]:hover,
+        div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"]:hover,
         div.stFormSubmitButton > button[kind="primary"]:hover,
+        div[data-testid="stDownloadButton"] button:hover,
         div.stDownloadButton > button:hover {{
             opacity: 0.93 !important;
         }}
         /* Disabled primary CTA (#B9BEDA matching Figma `rev` locked button) */
+        div.stButton > button[data-testid="stBaseButton-primary"]:disabled,
         div.stButton > button[kind="primary"]:disabled {{
             background: {disabled_bg} !important;
             color: {disabled_text} !important;
             opacity: 1 !important;
             cursor: not-allowed !important;
         }}
+        div.stButton > button[data-testid="stBaseButton-primary"]:disabled p,
+        div.stButton > button[kind="primary"]:disabled p {{
+            color: {disabled_text} !important;
+        }}
         /* Secondary pill CTA (#FFFFFF, 1px #E2E5F6, #141B3C) */
+        div.stButton > button[data-testid="stBaseButton-secondary"],
         div.stButton > button[kind="secondary"] {{
             background: {card_bg} !important;
             color: {text_primary} !important;
@@ -154,11 +186,17 @@ def inject_figma_styles() -> None:
             padding: 0.60rem 0.75rem !important;
             min-height: 43px !important;
         }}
+        div.stButton > button[data-testid="stBaseButton-secondary"] p,
+        div.stButton > button[kind="secondary"] p {{
+            color: {text_primary} !important;
+            font-weight: 600 !important;
+        }}
+        div.stButton > button[data-testid="stBaseButton-secondary"]:hover,
         div.stButton > button[kind="secondary"]:hover {{
             border-color: #4F46E5 !important;
         }}
         /* Active dark-navy + neon-teal border pill (Top Nav active, Scanner active, Toggled item) */
-        div[class*="st-key-navy_pill_"] div.stButton > button {{
+        div[class*="st-key-navy_pill_"] button {{
             background: #141B3C !important;
             color: #FFFFFF !important;
             border: 1.5px solid #2EE6C5 !important;
@@ -169,15 +207,26 @@ def inject_figma_styles() -> None:
             padding: 0.58rem 0.45rem !important;
             min-height: 43px !important;
         }}
-        /* Top 5-pill nav row compact sizing so all 5 pills fit cleanly in 390px */
-        div[class*="st-key-top_nav_wrap"] div.stButton > button {{
-            font-size: 13px !important;
-            padding: 0.52rem 0.2rem !important;
-            min-height: 42px !important;
+        div[class*="st-key-navy_pill_"] button p {{
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+        }}
+        /* Top 5-pill nav row compact sizing so all 5 pills fit cleanly in 390–430px */
+        div[class*="st-key-top_nav_wrap"] [data-testid="stHorizontalBlock"] {{
+            gap: 0.35rem !important;
+        }}
+        div[class*="st-key-top_nav_wrap"] button {{
+            font-size: 12.5px !important;
+            padding: 0.48rem 0.15rem !important;
+            min-height: 40px !important;
+            white-space: nowrap !important;
+        }}
+        div[class*="st-key-top_nav_wrap"] button p {{
+            font-size: 12.5px !important;
             white-space: nowrap !important;
         }}
         /* Destructive red CTA (#B91C1C matching Figma Privacy Delete buttons) */
-        div[class*="st-key-danger_pill_"] div.stButton > button {{
+        div[class*="st-key-danger_pill_"] button {{
             background: #B91C1C !important;
             color: #FFFFFF !important;
             border: none !important;
@@ -188,7 +237,11 @@ def inject_figma_styles() -> None:
             padding: 0.62rem 0.75rem !important;
             min-height: 43px !important;
         }}
-        div[class*="st-key-danger_pill_"] div.stButton > button:hover {{
+        div[class*="st-key-danger_pill_"] button p {{
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+        }}
+        div[class*="st-key-danger_pill_"] button:hover {{
             background: #991B1B !important;
         }}
         /* Clean checkbox text alignment */
@@ -223,9 +276,9 @@ def render_hero_header(subtitle: str) -> None:
         f"""
         <div style="
             background: linear-gradient(90deg, #4F46E5 0%, #0F766E 100%);
-            border-radius: 0 0 28px 28px;
-            padding: 22px 20px 22px 20px;
-            margin: -14px -12px 10px -12px;
+            border-radius: 24px;
+            padding: 20px 20px 20px 20px;
+            margin: 0 0 12px 0;
         ">
             <div style="
                 font-family: Inter, sans-serif;

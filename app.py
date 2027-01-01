@@ -12,6 +12,7 @@ Routes cleanly to dedicated feature modules under `modules/`:
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 from typing import Callable
 
@@ -37,12 +38,26 @@ from modules.safe_food import render_safe_food
 
 @st.cache_resource
 def get_state_store() -> StateStorageBackend:
-    """Return process-scoped local SQLite store ($0.00/mo); Guest mode never writes rows."""
+    """Return process-scoped local SQLite store ($0.00/mo); Guest mode never writes rows.
+
+    Falls back cleanly to system tempdir or in-memory storage on read-only cloud mounts.
+    """
     db_path = os.environ.get("CIVICASSISTANT_DB_PATH", "").strip()
     if db_path.lower() == ":memory:":
         return InMemoryStateStore()
-    resolved = Path(db_path) if db_path else Path(__file__).resolve().parent / "data" / "civicassistant_local.db"
-    return SQLiteStateStore(resolved)
+
+    candidates = [
+        Path(db_path) if db_path else Path(__file__).resolve().parent / "data" / "civicassistant_local.db",
+        Path(tempfile.gettempdir()) / "civicassistant_local.db",
+    ]
+    for candidate in candidates:
+        try:
+            return SQLiteStateStore(candidate)
+        except OSError:
+            continue
+        except Exception:
+            continue
+    return InMemoryStateStore()
 
 
 @st.cache_resource

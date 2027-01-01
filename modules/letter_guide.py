@@ -231,7 +231,7 @@ def render_letter_guide(
             else "Your action plan"
         )
 
-        with st.container(border=True):
+        with st.container(border=True, key="white_card_letter_plan"):
             render_card_heading(
                 f"{doc_title}: {total_count} actions",
                 state.m1_document_summary or None,
@@ -311,7 +311,7 @@ def render_letter_guide(
 
     # ── STATE 2: REVIEW PERSONAL DETAILS (Figma `rev`, `ok`, `more` frames) ───────
     if report is not None:
-        with st.container(border=True):
+        with st.container(border=True, key="white_card_letter_review"):
             count = len(report.findings)
             heading = (
                 f"Found {count} personal detail"
@@ -421,7 +421,7 @@ def render_letter_guide(
     st.session_state.setdefault("letter_camera_allowed", False)
     mode = st.session_state["letter_input_mode"]
 
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_letter_input"):
         render_card_heading("Add your letter")
 
         t1, t2 = st.columns(2, gap="small", wrap=False)

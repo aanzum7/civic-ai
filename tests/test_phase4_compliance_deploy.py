@@ -144,6 +144,38 @@ class TestPhase4ComplianceDeploy(unittest.TestCase):
                 f"Deprecated `use_container_width` found in {py_file.name}; use width='stretch'/'content'.",
             )
 
+    def test_streamlit_cloud_deploy_readiness_requirements_packages_and_no_runtime_pip(self) -> None:
+        """Verify Streamlit Cloud readiness: spaCy wheel in requirements.txt, packages.txt, safe Presidio guard & 1.69 CSS."""
+        reqs = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("en-core-web-sm @ https://github.com/explosion/spacy-models/", reqs)
+        self.assertIn("spacy>=3.8.0,<3.9.0", reqs)
+
+        pkgs_path = ROOT / "packages.txt"
+        self.assertTrue(pkgs_path.is_file(), "packages.txt must exist for OpenCV/RapidOCR on Streamlit Cloud.")
+        pkgs = pkgs_path.read_text(encoding="utf-8")
+        self.assertIn("libgl1", pkgs)
+        self.assertIn("libglib2.0-0", pkgs)
+
+        figma_src = (ROOT / "core" / "figma_ui.py").read_text(encoding="utf-8")
+        for selector in (
+            'stMainBlockContainer',
+            'stBaseButton-primary',
+            'stBaseButton-secondary',
+            'st-key-white_card_',
+            'stExpandSidebarButton',
+        ):
+            self.assertIn(selector, figma_src, f"Missing modern Streamlit selector: {selector}")
+
+        # Ensure Presidio builder never attempts runtime pip install if en_core_web_sm is absent
+        import sys
+        from unittest.mock import patch
+
+        from core.pii_engine import _try_build_presidio_analyzer
+
+        fake_spacy = SimpleNamespace(util=SimpleNamespace(is_package=lambda name: False))
+        with patch.dict(sys.modules, {"spacy": fake_spacy}):
+            self.assertIsNone(_try_build_presidio_analyzer())
+
 
 if __name__ == "__main__":
     unittest.main()

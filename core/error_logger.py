@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,8 +19,10 @@ ERROR_LOG_FILE = ERROR_LOG_DIR / "errors.log"
 
 
 def log_error(source: str, exc: BaseException | str, detail: str = "") -> Path:
-    """Create `logs/error/` on demand and append a single sanitized failure entry."""
-    ERROR_LOG_DIR.mkdir(parents=True, exist_ok=True)
+    """Create `logs/error/` on demand and append a single sanitized failure entry.
+
+    Falls back to system tempdir if the repository directory is read-only on cloud hosts.
+    """
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     if isinstance(exc, BaseException):
@@ -46,8 +49,21 @@ def log_error(source: str, exc: BaseException | str, detail: str = "") -> Path:
     if safe_detail:
         line += f" | {safe_detail}"
 
-    with ERROR_LOG_FILE.open("a", encoding="utf-8") as fh:
-        fh.write(line + "\n")
+    targets = [
+        (ERROR_LOG_DIR, ERROR_LOG_FILE),
+        (
+            Path(tempfile.gettempdir()) / "civicassistant_logs",
+            Path(tempfile.gettempdir()) / "civicassistant_logs" / "errors.log",
+        ),
+    ]
+    for target_dir, target_file in targets:
+        try:
+            target_dir.mkdir(parents=True, exist_ok=True)
+            with target_file.open("a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+            return target_file
+        except OSError:
+            continue
 
     return ERROR_LOG_FILE
 

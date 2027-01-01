@@ -98,7 +98,7 @@ def render_cultural_cues(
         subtext=f"{prog.done} cues learned",
     )
 
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_cues_main"):
         if not has_norms:
             render_card_heading(
                 "No cues yet",

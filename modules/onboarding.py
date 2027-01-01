@@ -119,7 +119,7 @@ def render_onboarding_screen(
     """Render exact Figma Home screen (`home`, `homeVeg`, `erased`)."""
     # Exact Figma `erased` confirmation card after tapping 'Erase everything'
     if st.session_state.get("home_erased_notice", False):
-        with st.container(border=True):
+        with st.container(border=True, key="white_card_home_erased"):
             render_card_heading(
                 "Everything erased",
                 "Nothing was saved. Tap to start again.",
@@ -137,7 +137,7 @@ def render_onboarding_screen(
     # Optional newly-created pseudonymous ID display (from Privacy -> Saved ID)
     pending_uid: str | None = st.session_state.get("pending_new_user_id")
     if pending_uid:
-        with st.container(border=True):
+        with st.container(border=True, key="white_card_home_pending_uid"):
             render_card_heading(
                 "Save your random ID",
                 "No email stored — keep this ID safe.",
@@ -164,7 +164,7 @@ def render_onboarding_screen(
         else ctx.origin_city
     )
 
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_home_details"):
         render_card_heading("Your details")
 
         origin_raw = st.text_input(

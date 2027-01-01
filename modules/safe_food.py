@@ -285,7 +285,7 @@ def _render_food_scanner_card(service: GeminiService) -> None:
     scan_mode = st.session_state["food_scan_mode"]
     translation: FoodLabelTranslation | None = st.session_state.get("food_label_translation")
 
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_food_scanner"):
         render_card_heading(
             "Translate a food label or menu",
             "The photo or PDF is sent to AI to translate. Scan food items only, not personal documents.",
@@ -466,7 +466,7 @@ def render_safe_food(
     )
 
     # ── CARD 1: DISHES CARD (`No dishes yet` OR `Your 5 dishes`) ──────────────────
-    with st.container(border=True):
+    with st.container(border=True, key="white_card_food_dishes"):
         if not state.m3_dishes:
             render_card_heading(
                 "No dishes yet",

@@ -3,6 +3,9 @@
 maxUploadSize = 10
 headless = true
 
+[client]
+toolbarMode = "minimal"
+
 [browser]
 gatherUsageStats = false
 
