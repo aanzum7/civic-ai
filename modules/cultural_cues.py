@@ -141,8 +141,18 @@ def render_cultural_cues(
 
         for norm in state.m2_norms:
             is_learned = norm.id in learned_set
-            with st.container(key=f"tint_card_cue_{norm.id}"):
+            card_key = f"tint_card_done_cue_{norm.id}" if is_learned else f"tint_card_cue_{norm.id}"
+            badge_html = (
+                '<div style="margin-bottom:6px;">'
+                '<span style="display:inline-block;background:#0F766E;color:#FFFFFF;'
+                'font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;">✓ Learned</span>'
+                "</div>"
+                if is_learned
+                else ""
+            )
+            with st.container(key=card_key):
                 st.markdown(
+                    f'{badge_html}'
                     f'<div style="font-family:Inter,sans-serif;font-weight:700;font-size:15px;'
                     f'color:{title_color};line-height:1.3;margin-bottom:4px;">'
                     f'{html.escape(norm.title)}</div>'
@@ -157,9 +167,9 @@ def render_cultural_cues(
                     st.markdown(f":material/cancel: **Don't:** {norm.dont_tip}")
 
                 if is_learned:
-                    with st.container(key=f"navy_pill_cue_{norm.id}"):
+                    with st.container(key=f"marked_done_pill_cue_{norm.id}"):
                         if st.button(
-                            "Learned, +20 XP",
+                            "✓ Learned · +20 XP",
                             type="secondary",
                             key=f"cues_learned_btn_{norm.id}",
                             width="stretch",

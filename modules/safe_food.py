@@ -12,7 +12,6 @@ from core.fallback_data import get_fallback_cuisine, get_fallback_food_label_tra
 from core.figma_ui import (
     is_dark_theme,
     render_card_heading,
-    render_scanner_viewfinder,
     render_tint_card,
     render_xp_card,
 )
@@ -190,8 +189,32 @@ def _render_dish_card(
     title_color = "#F4F5FF" if dark else "#141B3C"
     body_color = "#CBD5E1" if dark else "#515A7A"
 
-    with st.container(key=f"tint_card_{key_prefix}_dish_{dish.id}"):
+    badges: list[str] = []
+    if is_tried:
+        badges.append(
+            '<span style="display:inline-block;background:#0F766E;color:#FFFFFF;'
+            'font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;'
+            'margin-right:5px;">✓ Tried</span>'
+        )
+    if is_fav:
+        badges.append(
+            '<span style="display:inline-block;background:#4F46E5;color:#FFFFFF;'
+            'font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;">★ Favourite</span>'
+        )
+    badges_html = (
+        f'<div style="margin-bottom:6px;">{"".join(badges)}</div>' if badges else ""
+    )
+
+    if is_tried:
+        card_key = f"tint_card_done_{key_prefix}_dish_{dish.id}"
+    elif is_fav:
+        card_key = f"tint_card_fav_{key_prefix}_dish_{dish.id}"
+    else:
+        card_key = f"tint_card_{key_prefix}_dish_{dish.id}"
+
+    with st.container(key=card_key):
         st.markdown(
+            f'{badges_html}'
             f'<div style="font-family:Inter,sans-serif;font-weight:700;font-size:15px;'
             f'color:{title_color};line-height:1.3;margin-bottom:4px;">'
             f'{html.escape(dish.name)} · {dish.prep_time_minutes} min</div>'
@@ -216,11 +239,11 @@ def _render_dish_card(
                 if dish.smart_substitutions:
                     st.caption("Swaps: " + " · ".join(dish.smart_substitutions))
 
-        # Full-width pill 1: Mark as tried <-> Tried, +15 XP
+        # Full-width pill 1: Mark as tried <-> ✓ Tried · +15 XP
         if is_tried:
-            with st.container(key=f"navy_pill_{key_prefix}_tried_{dish.id}"):
+            with st.container(key=f"marked_done_pill_{key_prefix}_tried_{dish.id}"):
                 if st.button(
-                    "Tried, +15 XP",
+                    "✓ Tried · +15 XP",
                     type="secondary",
                     key=f"{key_prefix}_tried_btn_{dish.id}",
                     width="stretch",
@@ -242,11 +265,11 @@ def _render_dish_card(
                 st.toast(f"Tried {dish.name}! +15 XP", icon=":material/restaurant:")
                 st.rerun()
 
-        # Full-width pill 2: Add to favourites <-> In favourites, +10 XP
+        # Full-width pill 2: Add to favourites <-> ★ In favourites · +10 XP
         if is_fav:
-            with st.container(key=f"navy_pill_{key_prefix}_fav_{dish.id}"):
+            with st.container(key=f"marked_fav_pill_{key_prefix}_fav_{dish.id}"):
                 if st.button(
-                    "In favourites, +10 XP",
+                    "★ In favourites · +10 XP",
                     type="secondary",
                     key=f"{key_prefix}_fav_btn_{dish.id}",
                     width="stretch",
@@ -334,9 +357,9 @@ def _render_food_scanner_card(service: GeminiService) -> None:
                 )
 
         if scan_mode == "file":
-            render_scanner_viewfinder("Choose files", "PDF, TXT or images")
+            st.caption("Drag & drop a label/menu file below or click Browse (PDF, TXT, JPG, PNG, WEBP · max 10 MB).")
             label_file = st.file_uploader(
-                "Upload label or menu",
+                "Drag and drop label or menu, or browse",
                 type=["pdf", "txt", "png", "jpg", "jpeg", "webp"],
                 key="food_label_uploader",
                 label_visibility="collapsed",
@@ -360,8 +383,6 @@ def _render_food_scanner_card(service: GeminiService) -> None:
                                 return
                         st.rerun()
         else:
-            cam_sub = "Tap to scan again" if translation is not None else "Take a photo"
-            render_scanner_viewfinder("Scan with camera", cam_sub)
             if not st.session_state.get("food_camera_allowed", False):
                 st.caption(
                     "Allow camera access to scan a food label or menu. Photos are processed "

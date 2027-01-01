@@ -40,18 +40,28 @@ def format_context_subtitle(ctx: SharedContext) -> str:
 
 
 def inject_figma_styles() -> None:
-    """Inject mobile-first Figma styling with zero sidebar, 5-pill top nav & exact cards."""
+    """Inject interactive mobile-first Figma styling with hover, transitions & marked states."""
     dark = is_dark_theme()
     canvas_bg = "#0E1330" if dark else "#F4F5FF"
     card_bg = "#171E3E" if dark else "#FFFFFF"
     card_border = "#29325C" if dark else "#E2E5F6"
     tint_bg = "#1D244B" if dark else "#EEF0FF"
+    tint_done_bg = "#13313B" if dark else "#E7F9F5"
+    tint_done_border = "#2EE6C5" if dark else "#0F766E"
+    tint_fav_bg = "#2A244A" if dark else "#F3EEFF"
+    tint_fav_border = "#A78BFA" if dark else "#4F46E5"
     input_bg = "#121836" if dark else "#F4F5FF"
+    dropzone_bg = "#151D40" if dark else "#F6F7FF"
+    dropzone_hover_bg = "#1B2652" if dark else "#EAEFFF"
     text_primary = "#F4F5FF" if dark else "#141B3C"
     text_secondary = "#CBD5E1" if dark else "#515A7A"
     disabled_bg = "#333D66" if dark else "#B9BEDA"
     disabled_text = "#E2E8F0" if dark else "#FFFFFF"
+    secondary_hover_bg = "#202A54" if dark else "#F5F7FF"
     card_shadow = "0 4px 18px rgba(0, 0, 0, 0.28)" if dark else "0 2px 10px rgba(20, 27, 60, 0.04)"
+    card_hover_shadow = (
+        "0 8px 24px rgba(0, 0, 0, 0.36)" if dark else "0 6px 18px rgba(79, 70, 229, 0.09)"
+    )
 
     st.markdown(
         f"""
@@ -66,7 +76,35 @@ def inject_figma_styles() -> None:
         header[data-testid="stHeader"] {{
             background: transparent !important;
         }}
-        /* Centered mobile phone column matching 390px Figma frames (Streamlit 1.57–1.69+) */
+
+        /* Subtle live loader pill when Streamlit is processing a tab/action */
+        div[data-testid="stStatusWidget"] {{
+            background: rgba(20, 27, 60, 0.92) !important;
+            border: 1.5px solid #2EE6C5 !important;
+            border-radius: 99px !important;
+            padding: 4px 12px !important;
+            box-shadow: 0 4px 14px rgba(46, 230, 197, 0.22) !important;
+        }}
+        div[data-testid="stStatusWidget"] * {{
+            color: #FFFFFF !important;
+        }}
+
+        /* Smooth tab & card entrance animations */
+        @keyframes civicFadeSlideIn {{
+            0%   {{ opacity: 0; transform: translateY(7px); }}
+            100% {{ opacity: 1; transform: translateY(0px); }}
+        }}
+        @keyframes civicPulseDot {{
+            0%, 100% {{ opacity: 1; transform: scale(1); }}
+            50%      {{ opacity: 0.55; transform: scale(0.82); }}
+        }}
+        @keyframes civicTabLoaderShimmer {{
+            0%   {{ background-position: 0% 50%; }}
+            50%  {{ background-position: 100% 50%; }}
+            100% {{ background-position: 0% 50%; }}
+        }}
+
+        /* Centered mobile phone column matching 390–430px Figma frames (Streamlit 1.57–1.69+) */
         .stApp {{
             background-color: {canvas_bg} !important;
         }}
@@ -81,25 +119,35 @@ def inject_figma_styles() -> None:
             margin-left: auto !important;
             margin-right: auto !important;
         }}
-        /* White 22px bordered section cards (keyed + legacy fallback) */
+
+        /* White 22px bordered section cards with smooth entrance */
         div[class*="st-key-white_card_"],
         div[data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: {card_bg} !important;
             border: 1px solid {card_border} !important;
             border-radius: 22px !important;
             box-shadow: {card_shadow} !important;
+            animation: civicFadeSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: border-color 0.18s ease, box-shadow 0.2s ease !important;
         }}
         div[class*="st-key-white_card_"] {{
             padding: 16px 16px !important;
         }}
-        /* Soft indigo #EEF0FF 16px inner cards (action items, dishes, cues, privacy items) */
+
+        /* Soft indigo #EEF0FF 16px inner cards with gentle hover elevation */
         div[class*="st-key-tint_card_"] {{
             background-color: {tint_bg} !important;
-            border: none !important;
+            border: 1.5px solid transparent !important;
             border-radius: 16px !important;
             padding: 14px 14px 12px 14px !important;
-            margin-bottom: 4px !important;
+            margin-bottom: 6px !important;
             box-shadow: none !important;
+            transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.2s ease, box-shadow 0.18s ease !important;
+        }}
+        div[class*="st-key-tint_card_"]:hover {{
+            border-color: rgba(79, 70, 229, 0.32) !important;
+            transform: translateY(-1px);
+            box-shadow: {card_hover_shadow} !important;
         }}
         div[class*="st-key-tint_card_"] div[data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: transparent !important;
@@ -107,7 +155,18 @@ def inject_figma_styles() -> None:
             padding: 0 !important;
             box-shadow: none !important;
         }}
-        /* Inputs & selectboxes: #F4F5FF fill, 1px #E2E5F6 border, 14px radius */
+
+        /* Marked / completed inner cards (Tried dish, Learned cue, Done action step) */
+        div[class*="st-key-tint_card_"][class*="_done_"] {{
+            background-color: {tint_done_bg} !important;
+            border: 1.5px solid {tint_done_border} !important;
+        }}
+        div[class*="st-key-tint_card_"][class*="_fav_"] {{
+            background-color: {tint_fav_bg} !important;
+            border: 1.5px solid {tint_fav_border} !important;
+        }}
+
+        /* Inputs & selectboxes: smooth focus ring */
         div[data-baseweb="input"] > div,
         div[data-baseweb="base-input"],
         div[data-baseweb="textarea"] > div,
@@ -116,18 +175,62 @@ def inject_figma_styles() -> None:
             border: 1px solid {card_border} !important;
             border-radius: 14px !important;
             color: {text_primary} !important;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+        }}
+        div[data-baseweb="input"] > div:focus-within,
+        div[data-baseweb="textarea"] > div:focus-within,
+        div[data-baseweb="select"] > div:focus-within {{
+            border-color: #4F46E5 !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16) !important;
         }}
         div[data-baseweb="input"] input,
         div[data-baseweb="textarea"] textarea {{
             color: {text_primary} !important;
             font-size: 15px !important;
         }}
+
+        /* Native Drag & Drop File Uploader styled as clean interactive dropzone */
+        section[data-testid="stFileUploaderDropzone"],
+        div[data-testid="stFileUploaderDropzone"] {{
+            background-color: {dropzone_bg} !important;
+            border: 2px dashed #4F46E5 !important;
+            border-radius: 18px !important;
+            padding: 20px 16px !important;
+            transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease !important;
+            cursor: pointer !important;
+        }}
+        section[data-testid="stFileUploaderDropzone"]:hover,
+        div[data-testid="stFileUploaderDropzone"]:hover {{
+            background-color: {dropzone_hover_bg} !important;
+            border-color: #0F766E !important;
+            box-shadow: 0 6px 18px rgba(15, 118, 110, 0.14) !important;
+            transform: translateY(-1px);
+        }}
+        section[data-testid="stFileUploaderDropzone"] button,
+        div[data-testid="stFileUploaderDropzone"] button {{
+            background: linear-gradient(90deg, #4F46E5 0%, #0F766E 100%) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 99px !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            padding: 0.45rem 1rem !important;
+            transition: transform 0.14s ease, box-shadow 0.16s ease, opacity 0.16s ease !important;
+        }}
+        section[data-testid="stFileUploaderDropzone"] button:hover,
+        div[data-testid="stFileUploaderDropzone"] button:hover {{
+            opacity: 0.94 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28) !important;
+        }}
+
         /* Widget labels match Figma 13px #515A7A captions */
         label[data-testid="stWidgetLabel"] p {{
             font-size: 13px !important;
-            font-weight: 400 !important;
+            font-weight: 500 !important;
             color: {text_secondary} !important;
         }}
+
         /* Primary gradient pill CTA (#4F46E5 -> #0F766E, 99px radius) */
         div.stButton > button[data-testid="stBaseButton-primary"],
         div.stButton > button[kind="primary"],
@@ -144,7 +247,8 @@ def inject_figma_styles() -> None:
             font-size: 14px !important;
             padding: 0.62rem 0.75rem !important;
             min-height: 43px !important;
-            transition: opacity 0.16s ease, transform 0.12s ease;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.22) !important;
+            transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.16s ease !important;
         }}
         div.stButton > button[data-testid="stBaseButton-primary"] p,
         div.stButton > button[kind="primary"] p,
@@ -159,32 +263,45 @@ def inject_figma_styles() -> None:
         div.stFormSubmitButton > button[kind="primary"]:hover,
         div[data-testid="stDownloadButton"] button:hover,
         div.stDownloadButton > button:hover {{
-            opacity: 0.93 !important;
+            transform: translateY(-1.5px) !important;
+            box-shadow: 0 7px 18px rgba(15, 118, 110, 0.32) !important;
+            filter: brightness(1.05) !important;
         }}
+        div.stButton > button[data-testid="stBaseButton-primary"]:active,
+        div.stButton > button[kind="primary"]:active,
+        div[data-testid="stDownloadButton"] button:active {{
+            transform: translateY(0px) scale(0.98) !important;
+        }}
+
         /* Disabled primary CTA (#B9BEDA matching Figma `rev` locked button) */
         div.stButton > button[data-testid="stBaseButton-primary"]:disabled,
         div.stButton > button[kind="primary"]:disabled {{
             background: {disabled_bg} !important;
             color: {disabled_text} !important;
             opacity: 1 !important;
+            box-shadow: none !important;
+            transform: none !important;
+            filter: none !important;
             cursor: not-allowed !important;
         }}
         div.stButton > button[data-testid="stBaseButton-primary"]:disabled p,
         div.stButton > button[kind="primary"]:disabled p {{
             color: {disabled_text} !important;
         }}
+
         /* Secondary pill CTA (#FFFFFF, 1px #E2E5F6, #141B3C) */
         div.stButton > button[data-testid="stBaseButton-secondary"],
         div.stButton > button[kind="secondary"] {{
             background: {card_bg} !important;
             color: {text_primary} !important;
-            border: 1px solid {card_border} !important;
+            border: 1.5px solid {card_border} !important;
             border-radius: 99px !important;
             font-family: Inter, sans-serif !important;
             font-weight: 600 !important;
             font-size: 14px !important;
             padding: 0.60rem 0.75rem !important;
             min-height: 43px !important;
+            transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.18s ease !important;
         }}
         div.stButton > button[data-testid="stBaseButton-secondary"] p,
         div.stButton > button[kind="secondary"] p {{
@@ -193,39 +310,111 @@ def inject_figma_styles() -> None:
         }}
         div.stButton > button[data-testid="stBaseButton-secondary"]:hover,
         div.stButton > button[kind="secondary"]:hover {{
+            background: {secondary_hover_bg} !important;
             border-color: #4F46E5 !important;
+            transform: translateY(-1.5px) !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.14) !important;
         }}
-        /* Active dark-navy + neon-teal border pill (Top Nav active, Scanner active, Toggled item) */
+        div.stButton > button[data-testid="stBaseButton-secondary"]:active,
+        div.stButton > button[kind="secondary"]:active {{
+            transform: translateY(0px) scale(0.98) !important;
+        }}
+
+        /* HIGH-SPECIFICITY Active dark-navy + neon-teal border pill (Active Top Nav, Active Mode Toggle) */
+        div[class*="st-key-navy_pill_"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-navy_pill_"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-navy_pill_"] button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-navy_pill_"] div.stButton > button[kind="secondary"],
         div[class*="st-key-navy_pill_"] button {{
             background: #141B3C !important;
             color: #FFFFFF !important;
-            border: 1.5px solid #2EE6C5 !important;
+            border: 2px solid #2EE6C5 !important;
             border-radius: 99px !important;
             font-family: Inter, sans-serif !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
             font-size: 14px !important;
-            padding: 0.58rem 0.45rem !important;
+            padding: 0.56rem 0.45rem !important;
             min-height: 43px !important;
+            box-shadow: 0 4px 14px rgba(46, 230, 197, 0.28) !important;
+            transition: transform 0.15s ease, box-shadow 0.18s ease, background-color 0.16s ease !important;
         }}
         div[class*="st-key-navy_pill_"] button p {{
             color: #FFFFFF !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
         }}
+        div[class*="st-key-navy_pill_"] button:hover {{
+            background: #1D2754 !important;
+            border-color: #2EE6C5 !important;
+            transform: translateY(-1.5px) !important;
+            box-shadow: 0 6px 18px rgba(46, 230, 197, 0.42) !important;
+        }}
+
+        /* HIGH-SPECIFICITY Marked Tried / Learned Pill (Emerald-Teal Selected State) */
+        div[class*="st-key-marked_done_pill_"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-marked_done_pill_"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-marked_done_pill_"] button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-marked_done_pill_"] div.stButton > button[kind="secondary"],
+        div[class*="st-key-marked_done_pill_"] button {{
+            background: linear-gradient(90deg, #0F766E 0%, #0D9488 100%) !important;
+            color: #FFFFFF !important;
+            border: 2px solid #2EE6C5 !important;
+            border-radius: 99px !important;
+            font-weight: 700 !important;
+            box-shadow: 0 4px 14px rgba(15, 118, 110, 0.30) !important;
+        }}
+        div[class*="st-key-marked_done_pill_"] button p {{
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }}
+        div[class*="st-key-marked_done_pill_"] button:hover {{
+            filter: brightness(1.06) !important;
+            transform: translateY(-1.5px) !important;
+            box-shadow: 0 6px 18px rgba(15, 118, 110, 0.42) !important;
+        }}
+
+        /* HIGH-SPECIFICITY Marked Favourite Pill (Indigo-Violet Selected State) */
+        div[class*="st-key-marked_fav_pill_"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-marked_fav_pill_"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-marked_fav_pill_"] button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-marked_fav_pill_"] div.stButton > button[kind="secondary"],
+        div[class*="st-key-marked_fav_pill_"] button {{
+            background: linear-gradient(90deg, #4F46E5 0%, #6366F1 100%) !important;
+            color: #FFFFFF !important;
+            border: 2px solid #C4B5FD !important;
+            border-radius: 99px !important;
+            font-weight: 700 !important;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32) !important;
+        }}
+        div[class*="st-key-marked_fav_pill_"] button p {{
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }}
+        div[class*="st-key-marked_fav_pill_"] button:hover {{
+            filter: brightness(1.06) !important;
+            transform: translateY(-1.5px) !important;
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.44) !important;
+        }}
+
         /* Top 5-pill nav row compact sizing so all 5 pills fit cleanly in 390–430px */
         div[class*="st-key-top_nav_wrap"] [data-testid="stHorizontalBlock"] {{
             gap: 0.35rem !important;
         }}
-        div[class*="st-key-top_nav_wrap"] button {{
+        div[class*="st-key-top_nav_wrap"] div.stButton > button {{
             font-size: 12.5px !important;
             padding: 0.48rem 0.15rem !important;
             min-height: 40px !important;
             white-space: nowrap !important;
         }}
-        div[class*="st-key-top_nav_wrap"] button p {{
+        div[class*="st-key-top_nav_wrap"] div.stButton > button p {{
             font-size: 12.5px !important;
             white-space: nowrap !important;
         }}
-        /* Destructive red CTA (#B91C1C matching Figma Privacy Delete buttons) */
+
+        /* HIGH-SPECIFICITY Destructive red CTA (#B91C1C matching Figma Privacy Delete buttons) */
+        div[class*="st-key-danger_pill_"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-danger_pill_"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-danger_pill_"] button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-danger_pill_"] div.stButton > button[kind="secondary"],
         div[class*="st-key-danger_pill_"] button {{
             background: #B91C1C !important;
             color: #FFFFFF !important;
@@ -236,6 +425,7 @@ def inject_figma_styles() -> None:
             font-size: 14px !important;
             padding: 0.62rem 0.75rem !important;
             min-height: 43px !important;
+            box-shadow: 0 3px 10px rgba(185, 28, 28, 0.24) !important;
         }}
         div[class*="st-key-danger_pill_"] button p {{
             color: #FFFFFF !important;
@@ -243,18 +433,31 @@ def inject_figma_styles() -> None:
         }}
         div[class*="st-key-danger_pill_"] button:hover {{
             background: #991B1B !important;
+            transform: translateY(-1.5px) !important;
+            box-shadow: 0 6px 16px rgba(185, 28, 28, 0.36) !important;
         }}
-        /* Clean checkbox text alignment */
+
+        /* Clean checkbox text alignment & smooth hover */
+        div[data-testid="stCheckbox"] label {{
+            transition: opacity 0.14s ease !important;
+            cursor: pointer !important;
+        }}
         div[data-testid="stCheckbox"] label p {{
             font-size: 15px !important;
             color: {text_primary} !important;
         }}
+
         /* Subtle expander styling inside cards */
         div[data-testid="stExpander"] {{
             border-radius: 14px !important;
             border: 1px solid {card_border} !important;
             background-color: {card_bg} !important;
+            transition: border-color 0.16s ease !important;
         }}
+        div[data-testid="stExpander"]:hover {{
+            border-color: rgba(79, 70, 229, 0.38) !important;
+        }}
+
         @keyframes civicScanSweep {{
             0%   {{ transform: translateY(0px); opacity: 0.95; }}
             50%  {{ transform: translateY(102px); opacity: 0.55; }}

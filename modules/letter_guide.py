@@ -12,7 +12,6 @@ from core.fallback_data import SAMPLE_M1_RAW_DOCUMENT, get_fallback_action_plan
 from core.figma_ui import (
     is_dark_theme,
     render_card_heading,
-    render_scanner_viewfinder,
     render_tint_card,
     render_xp_card,
 )
@@ -240,9 +239,15 @@ def render_letter_guide(
             updated_completed = set(state.m1_completed_steps)
             for step in state.m1_action_steps:
                 is_done = step.step_number in updated_completed
-                with st.container(key=f"tint_card_letter_step_{step.step_number}"):
+                card_key = (
+                    f"tint_card_done_letter_step_{step.step_number}"
+                    if is_done
+                    else f"tint_card_letter_step_{step.step_number}"
+                )
+                with st.container(key=card_key):
+                    step_label = f"✓ **{step.title}** · Done (+25 XP)" if is_done else f"**{step.title}**"
                     checked = st.checkbox(
-                        f"**{step.title}**",
+                        step_label,
                         value=is_done,
                         key=f"letter_step_done_{step.step_number}",
                     )
@@ -467,9 +472,9 @@ def render_letter_guide(
                 )
 
         if mode == "file":
-            render_scanner_viewfinder("Choose files", "Up to 5: PDF, TXT, JPG, PNG, WEBP")
+            st.caption("Drag & drop up to 5 files below or click Browse (PDF, TXT, JPG, PNG, WEBP · max 10 MB).")
             uploaded_files = st.file_uploader(
-                "Choose files",
+                "Drag and drop files here, or browse",
                 type=["pdf", "txt", "png", "jpg", "jpeg", "webp"],
                 accept_multiple_files=True,
                 key="letter_file_uploader",
@@ -514,7 +519,6 @@ def render_letter_guide(
                             log_error("letter_upload_ocr", exc)
                             st.error(f"Could not process file: {exc}")
         else:
-            render_scanner_viewfinder("Scan with camera", "Take a photo")
             if not st.session_state.get("letter_camera_allowed", False):
                 st.caption(
                     "Camera stays off until you allow it. Photos are read in temporary RAM "
