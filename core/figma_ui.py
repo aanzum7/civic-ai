@@ -421,122 +421,107 @@ def inject_figma_styles() -> None:
             box-shadow: 0 6px 18px rgba(79, 70, 229, 0.44) !important;
         }}
 
-        /* Modern touch-slideable top nav bar flanked by < > arrow buttons — zero scrollbars, smooth edges */
-        div[class*="st-key-top_nav_carousel"] {{
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            align-items: center !important;
-            gap: 6px !important;
+        /* Native-app 5-tab icon + mini-label dock (equal 5-column grid, zero clipping on 360px+) */
+        div[class*="st-key-top_nav_dock"] {{
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+            gap: 4px !important;
             width: 100% !important;
-            height: 54px !important;
-            margin-bottom: 6px !important;
-        }}
-        div[class*="st-key-top_nav_strip"] {{
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            align-items: center !important;
-            gap: 6px !important;
-            overflow-x: auto !important;
-            overflow-y: hidden !important;
-            -webkit-overflow-scrolling: touch !important;
-            scroll-snap-type: x proximity !important;
-            scroll-behavior: smooth !important;
-            scrollbar-width: none !important;
-            -ms-overflow-style: none !important;
-            flex: 1 1 0% !important;
-            min-width: 0 !important;
-            height: 54px !important;
-            padding: 8px 10px !important;
-            margin: 0 !important;
-            -webkit-mask-image: linear-gradient(to right, transparent 0px, black 10px, black calc(100% - 10px), transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0px, black 10px, black calc(100% - 10px), transparent 100%);
-        }}
-        div[class*="st-key-top_nav_strip"]::-webkit-scrollbar,
-        div[class*="st-key-top_nav_strip"] *::-webkit-scrollbar {{
-            display: none !important;
-            width: 0 !important;
-            height: 0 !important;
-            background: transparent !important;
-        }}
-        div[class*="st-key-top_nav_strip"] > div {{
-            flex: 0 0 auto !important;
-            width: auto !important;
-            min-width: 0 !important;
-            max-width: none !important;
-            scroll-snap-align: center !important;
-            display: flex !important;
-            align-items: center !important;
-        }}
-        div[class*="st-key-top_nav_strip"] div.stButton {{
-            width: auto !important;
-        }}
-        div[class*="st-key-top_nav_strip"] div.stButton > button[data-testid="stBaseButton-secondary"],
-        div[class*="st-key-top_nav_strip"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
-        div[class*="st-key-top_nav_strip"] div.stButton > button {{
-            box-sizing: border-box !important;
-            font-size: 13px !important;
-            padding: 0 0.85rem !important;
-            min-height: 36px !important;
-            height: 36px !important;
-            line-height: 1 !important;
-            border-width: 1.5px !important;
-            white-space: nowrap !important;
-            width: auto !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
-        }}
-        div[class*="st-key-top_nav_strip"] div.stButton > button p {{
-            font-size: 13px !important;
-            line-height: 1 !important;
-            margin: 0 !important;
-            white-space: nowrap !important;
-        }}
-        /* Left & right < > slideable carousel arrow controls */
-        div[class*="st-key-nav_arrow_"] {{
-            flex: 0 0 auto !important;
-            width: auto !important;
-            min-width: 0 !important;
-        }}
-        div[class*="st-key-nav_arrow_"] div.stButton > button[data-testid="stBaseButton-secondary"],
-        div[class*="st-key-nav_arrow_"] div.stButton > button[kind="secondary"],
-        div[class*="st-key-nav_arrow_"] button {{
             background: {card_bg} !important;
-            color: {text_primary} !important;
-            border: 1.5px solid {card_border} !important;
-            border-radius: 99px !important;
-            min-width: 34px !important;
-            width: 34px !important;
-            min-height: 36px !important;
-            height: 36px !important;
-            padding: 0 !important;
-            font-size: 18px !important;
-            font-weight: 700 !important;
-            line-height: 1 !important;
-            display: inline-flex !important;
+            border: 1px solid {card_border} !important;
+            border-radius: 20px !important;
+            padding: 5px !important;
+            margin: 0 0 12px 0 !important;
+            box-shadow: {card_shadow} !important;
+            position: sticky !important;
+            top: 0.45rem !important;
+            z-index: 40 !important;
+        }}
+        div[class*="st-key-top_nav_dock"] > div {{
+            width: 100% !important;
+            min-width: 0 !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div.stButton {{
+            width: 100% !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-top_nav_dock"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-top_nav_dock"] div.stButton > button {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 54px !important;
+            min-height: 54px !important;
+            padding: 6px 2px !important;
+            border-radius: 15px !important;
+            border: 1.5px solid transparent !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            display: flex !important;
+            flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
-            box-shadow: {card_shadow} !important;
-            transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease !important;
+            gap: 3px !important;
+            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }}
-        div[class*="st-key-nav_arrow_"] button:hover:not(:disabled) {{
-            border-color: #2EE6C5 !important;
+        div[class*="st-key-top_nav_dock"] div.stButton > button:hover {{
+            background: {secondary_hover_bg} !important;
+            border-color: rgba(79, 70, 229, 0.35) !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.12) !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div.stButton > button:active {{
+            transform: scale(0.96) !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div.stButton > button > div,
+        div[class*="st-key-top_nav_dock"] div.stButton > button [data-has-shortcut] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 2px !important;
+            width: 100% !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div.stButton > button span[data-testid="stIconMaterial"] {{
+            font-size: 20px !important;
+            line-height: 1 !important;
+            margin: 0 !important;
+            color: {text_secondary} !important;
+            transition: color 0.18s ease, transform 0.18s ease !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div.stButton > button:hover span[data-testid="stIconMaterial"] {{
+            color: #4F46E5 !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div.stButton > button p {{
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            line-height: 1.1 !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
+            letter-spacing: -0.01em !important;
+            color: {text_secondary} !important;
+        }}
+        /* Active tab inside 5-tab icon dock: dark navy + neon-teal border & glowing teal icon */
+        div[class*="st-key-top_nav_dock"] div[class*="st-key-navy_pill_"] div.stButton > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-top_nav_dock"] div[class*="st-key-navy_pill_"] div[data-testid="stButton"] > button[data-testid="stBaseButton-secondary"],
+        div[class*="st-key-top_nav_dock"] div[class*="st-key-navy_pill_"] button {{
             background: #141B3C !important;
-            color: #FFFFFF !important;
+            border: 1.5px solid #2EE6C5 !important;
+            border-radius: 15px !important;
+            box-shadow: 0 4px 14px rgba(46, 230, 197, 0.28) !important;
+        }}
+        div[class*="st-key-top_nav_dock"] div[class*="st-key-navy_pill_"] button span[data-testid="stIconMaterial"] {{
+            color: #2EE6C5 !important;
             transform: scale(1.06) !important;
-            box-shadow: 0 4px 12px rgba(46, 230, 197, 0.30) !important;
         }}
-        div[class*="st-key-nav_arrow_"] button:hover:not(:disabled) p {{
+        div[class*="st-key-top_nav_dock"] div[class*="st-key-navy_pill_"] button p {{
             color: #FFFFFF !important;
+            font-weight: 700 !important;
         }}
-        div[class*="st-key-nav_arrow_"] button:disabled {{
-            opacity: 0.32 !important;
-            cursor: not-allowed !important;
-            box-shadow: none !important;
-            transform: none !important;
+        div[class*="st-key-top_nav_dock"] div[class*="st-key-navy_pill_"] button:hover {{
+            background: #1B244E !important;
+            border-color: #2EE6C5 !important;
+            box-shadow: 0 5px 16px rgba(46, 230, 197, 0.40) !important;
         }}
 
         /* HIGH-SPECIFICITY Destructive red CTA (#B91C1C matching Figma Privacy Delete buttons) */

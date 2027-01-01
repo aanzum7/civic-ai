@@ -6,12 +6,12 @@ import streamlit as st
 
 NAV_OPTIONS: list[str] = ["Home", "Letters", "Food", "Cues", "Privacy"]
 
-TOP_NAV_ITEMS: list[tuple[str, str]] = [
-    ("Home", "Home"),
-    ("Letters", "Letters"),
-    ("Food", "Food"),
-    ("Cues", "Cues"),
-    ("Privacy", "Privacy"),
+TOP_NAV_ITEMS: list[tuple[str, str, str]] = [
+    ("Home", "Home", ":material/home:"),
+    ("Letters", "Letters", ":material/description:"),
+    ("Food", "Food", ":material/restaurant:"),
+    ("Cues", "Cues", ":material/explore:"),
+    ("Privacy", "Privacy", ":material/shield:"),
 ]
 
 
@@ -60,66 +60,34 @@ def step_nav(delta: int) -> None:
 
 
 def render_top_pill_nav(active_tab: str) -> None:
-    """Render touch-slideable 5-pill top nav flanked by modern `<` and `>` controls."""
-    active_idx = NAV_OPTIONS.index(active_tab) if active_tab in NAV_OPTIONS else 0
-    at_start = active_idx <= 0
-    at_end = active_idx >= len(NAV_OPTIONS) - 1
-
+    """Render native-app-style 5-tab icon + mini-label dock (zero clipping on 360px+ screens)."""
     with st.container(
-        key="top_nav_carousel",
+        key="top_nav_dock",
         horizontal=True,
         wrap=False,
         vertical_alignment="center",
         gap="small",
     ):
-        with st.container(key="nav_arrow_prev", width="content"):
-            st.button(
-                "‹",
-                type="secondary",
-                key="top_nav_prev",
-                on_click=step_nav,
-                args=(-1,),
-                disabled=at_start,
-                help="Previous tab",
-            )
-
-        with st.container(
-            key="top_nav_strip",
-            horizontal=True,
-            wrap=False,
-            vertical_alignment="center",
-            gap="small",
-            width="stretch",
-        ):
-            for nav_key, label in TOP_NAV_ITEMS:
-                is_active = active_tab == nav_key
-                if is_active:
-                    with st.container(key=f"navy_pill_top_nav_{nav_key.lower()}", width="content"):
-                        st.button(
-                            label,
-                            type="secondary",
-                            key=f"top_nav_{nav_key.lower()}",
-                            on_click=navigate_to,
-                            args=(nav_key,),
-                            width="content",
-                        )
-                else:
+        for nav_key, label, icon in TOP_NAV_ITEMS:
+            is_active = active_tab == nav_key
+            if is_active:
+                with st.container(key=f"navy_pill_top_nav_{nav_key.lower()}", width="stretch"):
                     st.button(
                         label,
+                        icon=icon,
                         type="secondary",
                         key=f"top_nav_{nav_key.lower()}",
                         on_click=navigate_to,
                         args=(nav_key,),
-                        width="content",
+                        width="stretch",
                     )
-
-        with st.container(key="nav_arrow_next", width="content"):
-            st.button(
-                "›",
-                type="secondary",
-                key="top_nav_next",
-                on_click=step_nav,
-                args=(1,),
-                disabled=at_end,
-                help="Next tab",
-            )
+            else:
+                st.button(
+                    label,
+                    icon=icon,
+                    type="secondary",
+                    key=f"top_nav_{nav_key.lower()}",
+                    on_click=navigate_to,
+                    args=(nav_key,),
+                    width="stretch",
+                )
